@@ -6,6 +6,12 @@ import Config
 # The watchers configuration can be used to run external
 # watchers to your application. For example, we use it
 # with brunch.io to recompile .js and .css sources.
+
+# Port and database overrides let several worktrees run side by side;
+# bin/dev-instance sets them per worktree. Unset, they keep the defaults.
+http_port = String.to_integer(System.get_env("PORT") || "4000")
+https_port = String.to_integer(System.get_env("HTTPS_PORT") || "4443")
+
 config :logger, :console, format: "[$level] $message\n"
 
 config :mix_test_watch,
@@ -17,12 +23,18 @@ config :registrations, Registrations.Repo,
   adapter: Ecto.Adapters.Postgres,
   username: "postgres",
   password: "postgres",
-  database: "registrations_dev",
+  database: System.get_env("DEV_DATABASE") || "registrations_dev",
   hostname: "localhost",
   pool_size: 10
 
+# Browsers scope cookies by host, not port, so copies on the same hostname
+# would share one session cookie. Give each copy its own.
+if database = System.get_env("DEV_DATABASE") do
+  config :registrations, session_key: "_#{database}_key"
+end
+
 config :registrations, RegistrationsWeb.Endpoint,
-  http: [port: 4000],
+  http: [port: http_port],
   debug_errors: true,
   code_reloader: true,
   cache_static_lookup: false,
@@ -73,7 +85,7 @@ if hostname = System.get_env("LOCAL_HOSTNAME") do
     config :registrations, RegistrationsWeb.Endpoint,
       https: [
         ip: {0, 0, 0, 0},
-        port: 4443,
+        port: https_port,
         keyfile: tls_key,
         certfile: tls_cert,
         # Cowboy 2.10 advertises h2 in ALPN by default (see
@@ -89,12 +101,12 @@ if hostname = System.get_env("LOCAL_HOSTNAME") do
       # Phoenix uses `url:` to build URLs (OAuth `redirect_uri`, email
       # links, og:image, etc.). Point it at the same hostname the
       # cert covers so those match the SAN when the phone hits them.
-      url: [host: hostname, port: 4443, scheme: "https"]
+      url: [host: hostname, port: https_port, scheme: "https"]
 
     # `base_url` is what the layout renders in `og:*` meta tags and
     # what `SessionExchangeController.mint` builds its return URL
     # from. Overrides `http://example.com` from config.exs.
-    config :registrations, base_url: "https://#{hostname}:4443"
+    config :registrations, base_url: "https://#{hostname}:#{https_port}"
   end
 end
 

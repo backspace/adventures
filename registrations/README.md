@@ -10,6 +10,20 @@ To start your Phoenix app:
 
 Now you can visit [`localhost:4000`](http://localhost:4000) from your browser.
 
+## Running several worktrees at once
+
+From `registrations/` in any extra worktree, run
+
+    ADVENTURE=landgrab LOCAL_HOSTNAME=<host>.<tailnet>.ts.net bin/dev-instance
+
+The first run claims a free slot N for the worktree, clones
+`registrations_dev` into `registrations_dev_<worktree directory>`, installs
+what the worktree is missing, migrates, and starts the server on HTTPS port
+4443+N and HTTP port 4100+N. Later runs reuse the slot and the database.
+`bin/dev-instance info` shows the URL, and `bin/dev-instance drop` deletes
+the database and frees the slot. Plain `mix phx.server` still uses 4000, 4443
+and `registrations_dev`.
+
 Ready to run in production? Please [check our deployment guides](http://www.phoenixframework.org/docs/deployment).
 
 ## Learn more

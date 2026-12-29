@@ -47,7 +47,7 @@ defmodule RegistrationsWeb.Endpoint do
 
   plug(Plug.Session,
     store: :cookie,
-    key: "_registrations_key",
+    key: Application.compile_env(:registrations, :session_key, "_registrations_key"),
     signing_salt: "dBMzbbb9",
     max_age: 60 * 60 * 24 * 365
   )

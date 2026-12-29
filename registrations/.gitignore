@@ -24,3 +24,6 @@ erl_crash.dump
 /config/prod.secret.exs
 
 /.env
+
+# Per-worktree dev server slot, written by bin/dev-instance
+/.dev-instance
