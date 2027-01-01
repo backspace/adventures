@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:landgrab/widgets/accent_colors.dart';
 
 /// The prominent amber warning shown before a puzzlet — a safety /

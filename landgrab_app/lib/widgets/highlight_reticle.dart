@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A transient "marching ants" reticle drawn around a stake to say
 /// *this one* — used when a notification's "View on map" jumps to a

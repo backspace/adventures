@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Always-visible created / last-edited timestamps for a record.
 /// Role-holder UI (author/validator/supervisor editors), so plain

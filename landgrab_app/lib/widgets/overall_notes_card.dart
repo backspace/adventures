@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The validator's free-text *overall* note on a validation — the summary they
 /// leave alongside (or instead of) the per-field comments. It rides through the

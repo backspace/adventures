@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:landgrab/widgets/landgrab_app_bar.dart';
 import 'package:nfc_manager/nfc_manager.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:landgrab/services/location_service.dart';
 import 'package:landgrab/widgets/mini_location_map.dart';

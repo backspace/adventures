@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:landgrab/api/landgrab_api.dart';
 import 'package:landgrab/services/photo_picker.dart';
 import 'package:landgrab/services/user_service.dart';

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A non-colour cue layered on top of a team's colour, so teams that share a
 /// palette colour (there are more teams than colours) and colour-blind players

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Camera icon + photo count, only renders when `count > 0`.
 class AttachmentsBadge extends StatelessWidget {

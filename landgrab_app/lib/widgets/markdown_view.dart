@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A tiny, dependency-free Markdown renderer for short in-app reference
 /// docs (e.g. the validator criteria). It parses a bundled `.md` string

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows a [SnackBar] and forces it to dismiss after [duration],
 /// regardless of Flutter's internal timer. We observed action-bearing
