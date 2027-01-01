@@ -247,7 +247,7 @@ defmodule Registrations.Integration.ClandestineRendezvous.Registrations do
     Nav.assert_info_text(session, "Your account has been deleted. Sorry to see you go!")
   end
 
-  test "when registration is closed, a warning is displayed on the registration and details routes",
+  test "when registration is closed, registering is blocked and the details route shows a warning",
        %{session: session} do
     Registrations.ApplicationEnvHelpers.put_application_env_for_test(
       :registrations,
@@ -259,10 +259,7 @@ defmodule Registrations.Integration.ClandestineRendezvous.Registrations do
 
     Nav.register_link().click(session)
 
-    Nav.assert_error_text(
-      session,
-      "Registration is closed; however, you may continue and we will email you"
-    )
+    Nav.assert_error_text(session, "Registration is closed.")
 
     insert(:octavia)
     Login.login_as_admin(session)
