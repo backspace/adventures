@@ -27,7 +27,8 @@ jobs:
       - run: flutter pub get
         working-directory: landgrab_app
 
-      - run: flutter analyze
+      # Infos such as deprecations shouldn't fail the build; warnings and errors still do
+      - run: flutter analyze --no-fatal-infos
         working-directory: landgrab_app
 
       - run: flutter test
