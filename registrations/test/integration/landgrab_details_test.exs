@@ -30,6 +30,7 @@ defmodule Registrations.Integration.LandgrabDetails do
 
     visit(session, "/")
     Login.login_as(session, "takver@example.com", "Xenogenesis")
+    Nav.assert_logged_in_as(session, "takver@example.com")
     visit(session, "/details")
 
     assert Details.Attending.present?(session), "Expected the attending question under landgrab"
