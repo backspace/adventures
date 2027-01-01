@@ -12,7 +12,7 @@ allprojects {
         if (androidExtension.namespace == null) {
             def manifestFile = project.file("src/main/AndroidManifest.xml")
             if (manifestFile.exists()) {
-                def manifest = new XmlSlurper().parse(manifestFile)
+                def manifest = new groovy.xml.XmlSlurper().parse(manifestFile)
                 def packageName = manifest.@package.toString()
                 if (packageName) {
                     androidExtension.namespace = packageName
@@ -32,21 +32,22 @@ gradle.afterProject { project ->
             }
         }
         project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-            kotlinOptions {
-                jvmTarget = "17"
+            compilerOptions {
+                jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
             }
         }
     }
 }
 
-rootProject.buildDir = "../build"
+def newBuildDir = rootProject.layout.buildDirectory.dir("../../build").get()
+rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.layout.buildDirectory.value(newBuildDir.dir(project.name))
 }
 subprojects {
     project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {
-    delete rootProject.buildDir
+    delete rootProject.layout.buildDirectory
 }
