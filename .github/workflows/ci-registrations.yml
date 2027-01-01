@@ -41,6 +41,9 @@ jobs:
           mix local.hex --force
           mix deps.get
           mix deps.compile
+      - name: Check formatting
+        working-directory: registrations
+        run: mix format --check-formatted
       - name: Install pnpm
         uses: pnpm/action-setup@v4
         with:
