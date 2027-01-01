@@ -100,12 +100,49 @@ defmodule Registrations.Mixfile do
         "ecto.dump -d ../unmnemonic_devices_vrs/tests/fixtures/schema.sql"
       ],
       test: ["ecto.create --quiet", "ecto.migrate", "test"],
-      "assets.setup": ["esbuild.install --if-missing", "sass.install --if-missing"],
+      "assets.setup": ["esbuild.install --if-missing", &install_sass/1],
       "assets.build": ["esbuild registrations", "sass registrations"],
       "assets.deploy": [
         "esbuild registrations --minify",
         "sass registrations --no-source-map --style=compressed"
       ]
     ]
+  end
+
+  # Replaces `mix sass.install --if-missing`. dart_sass (through 0.8.0) only
+  # accepts certificate chains with two intermediates, but GitHub's release
+  # downloads now send three (Let's Encrypt YE2, Root YE, ISRG Root X2), so its
+  # installer fails with {:bad_cert, :max_path_length_reached}. This downloads
+  # the same archive with a depth of 3 and puts it where dart_sass expects it.
+  defp install_sass(_args) do
+    Mix.Task.run("loadpaths")
+    version = DartSass.configured_version()
+
+    unless DartSass.bin_version() == {:ok, version} do
+      {:ok, _} = Application.ensure_all_started(:inets)
+      {:ok, _} = Application.ensure_all_started(:ssl)
+
+      [dart, snapshot] = DartSass.bin_paths()
+      target = dart |> Path.basename() |> String.replace_prefix("dart-", "")
+      url = ~c"https://github.com/sass/dart-sass/releases/download/#{version}/dart-sass-#{version}-#{target}.tar.gz"
+
+      ssl = [
+        verify: :verify_peer,
+        cacerts: :public_key.cacerts_get(),
+        depth: 3,
+        customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)]
+      ]
+
+      {:ok, {{_, 200, _}, _, archive}} =
+        :httpc.request(:get, {url, []}, [ssl: ssl], body_format: :binary)
+
+      {:ok, files} = :erl_tar.extract({:binary, archive}, [:compressed, :memory])
+      files = Map.new(files)
+
+      File.mkdir_p!(Path.dirname(dart))
+      File.write!(dart, files[~c"dart-sass/src/dart"])
+      File.chmod!(dart, 0o755)
+      File.write!(snapshot, files[~c"dart-sass/src/sass.snapshot"])
+    end
   end
 end
