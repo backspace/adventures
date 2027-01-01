@@ -67,9 +67,9 @@
         ) %>
         <p class="help-text" id="team-name-help"><%= phrase("team_name_help") %></p>
       </div>
-      <%# Risk-aversion fieldset is enabled by default and opted out
+      <%!-- Risk-aversion fieldset is enabled by default and opted out
           per-adventure via `@disabled_features_by_adventure` in
-          `SharedHelpers`. See there to add/remove adventures. %>
+          `SharedHelpers`. See there to add/remove adventures. --%>
       <%= if feature_enabled?(:risk_aversion) do %>
         <div class="form-group">
           <legend>Risk aversion</legend>
@@ -115,28 +115,30 @@
         </div>
       <% end %>
       <%= if is_landgrab() do %>
-        <%# Read through the changeset (changes-then-data), not f.data, so a
+        <%!-- Read through the changeset (changes-then-data), not f.data, so a
             failed submit — e.g. a blank attending answer when confirmation is
             required — re-renders with the boxes the user just checked rather
             than reverting to the last-saved values. clean_accessibility_tags
-            has already stripped the sentinel from these changes. %>
+            has already stripped the sentinel from these changes. --%>
         <% selected_tags = Ecto.Changeset.get_field(f.source, :accessibility_tags) || [] %>
         <div class="form-group accessibility-tags">
           <label>Accessibility choices</label>
           <p class="help-text" id="accessibility-tags-help">
             Check any of these boxes to indicate destinations you should not be sent to
           </p>
-          <%# Sentinel so unchecking every box still submits the key. %>
+          <%!-- Sentinel so unchecking every box still submits the key. --%>
           <input type="hidden" name="user[accessibility_tags][]" value="" />
           <ul class="tag-picker" aria-describedby="accessibility-tags-help">
             <%= for tag <- Registrations.Landgrab.AccessibilityTag.all() do %>
               <% checked = tag in selected_tags %>
               <li>
                 <label class="tag-chip">
-                  <input type="checkbox"
+                  <input
+                    type="checkbox"
                     name="user[accessibility_tags][]"
                     value={tag}
-                    checked={checked} />
+                    checked={checked}
+                  />
                   <span class="tag-chip__label">
                     <%= phrase("accessibility_tag.#{tag}.label") %>
                   </span>

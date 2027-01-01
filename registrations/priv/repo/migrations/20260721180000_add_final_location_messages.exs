@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddFinalLocationMessages do
+  @moduledoc false
   use Ecto.Migration
 
   # Bedab's stance-gated final-location messages. Deliberately DB fields

@@ -166,8 +166,7 @@ defmodule RegistrationsWeb.Landgrab.SupervisionController do
   # the removed statuses also drop the items off the validator map.
   @bulk_statuses ~w(draft validated retired withdrawn)
 
-  def bulk_set_status(conn, %{"status" => status} = params)
-      when status in @bulk_statuses do
+  def bulk_set_status(conn, %{"status" => status} = params) when status in @bulk_statuses do
     pole_ids = List.wrap(params["pole_ids"])
     puzzlet_ids = List.wrap(params["puzzlet_ids"])
     {:ok, result} = Validations.bulk_set_status(pole_ids, puzzlet_ids, status)

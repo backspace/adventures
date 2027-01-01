@@ -2,7 +2,9 @@
   <div class="small-12 columns">
     <h2>User roles</h2>
 
-    <p>Assign or remove author, validator, and validation supervisor roles. Roles take effect immediately and apply at any time (not gated by event start).</p>
+    <p>
+      Assign or remove author, validator, and validation supervisor roles. Roles take effect immediately and apply at any time (not gated by event start).
+    </p>
 
     <h3>Assign a role</h3>
     <form action={Routes.admin_user_role_path(@conn, :create)} method="post">
@@ -12,7 +14,9 @@
       <select name="user_id" id="user_id" required>
         <option value="">— pick a user —</option>
         <%= for user <- @users do %>
-          <option value={user.id}><%= user.email %><%= if user.name && user.name != "", do: " (#{user.name})" %></option>
+          <option value={user.id}>
+            <%= user.email %><%= if user.name && user.name != "", do: " (#{user.name})" %>
+          </option>
         <% end %>
       </select>
 

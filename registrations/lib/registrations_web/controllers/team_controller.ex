@@ -164,8 +164,7 @@ defmodule RegistrationsWeb.TeamController do
 
   # Add a member picked from the dropdown (by id) — the admin counterpart to a
   # player joining with the team code. A member on another team is moved here.
-  def add_member(conn, %{"id" => id, "member" => %{"user_id" => user_id}})
-      when user_id != "" do
+  def add_member(conn, %{"id" => id, "member" => %{"user_id" => user_id}}) when user_id != "" do
     team = Repo.get!(Team, id)
 
     case Repo.get(User, user_id) do

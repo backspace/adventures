@@ -137,7 +137,11 @@
         send nothing to that group.
       </p>
 
-      <%= label(f, :final_message_joined, "To teams that joined the subversion (precise location)") %>
+      <%= label(
+        f,
+        :final_message_joined,
+        "To teams that joined the subversion (precise location)"
+      ) %>
       <%= textarea(f, :final_message_joined, rows: 4) %>
       <%= error_tag(f, :final_message_joined) %>
 

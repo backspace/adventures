@@ -22,9 +22,7 @@ defmodule Registrations.Pages.UserRoles do
     # Find the option in the user select by its text content (email substring)
     # and the role option by exact text. Both selects use native HTML <select>.
     user_option =
-      Query.xpath(
-        "//select[@id='user_id']/option[contains(text(), '#{user_email}')]"
-      )
+      Query.xpath("//select[@id='user_id']/option[contains(text(), '#{user_email}')]")
 
     role_option = Query.xpath("//select[@id='role']/option[text()='#{role}']")
 

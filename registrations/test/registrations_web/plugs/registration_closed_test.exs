@@ -6,8 +6,8 @@ defmodule RegistrationsWeb.Plugs.RegistrationClosedTest do
   """
   use RegistrationsWeb.ConnCase
 
-  alias RegistrationsWeb.User
   alias Registrations.Repo
+  alias RegistrationsWeb.User
 
   setup do
     # The site layout renders adventure-specific copy, so the register page

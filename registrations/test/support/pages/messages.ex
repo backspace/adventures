@@ -52,5 +52,4 @@ defmodule Registrations.Pages.Messages do
   def send_to_me(session) do
     Browser.click(session, Query.css(".button.send_to_me"))
   end
-
 end

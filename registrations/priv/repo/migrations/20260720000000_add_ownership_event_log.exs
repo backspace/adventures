@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddOwnershipEventLog do
+  @moduledoc false
   use Ecto.Migration
 
   @prefix "landgrab"

@@ -1,6 +1,6 @@
-<%# Admin-only answer key. Styles are inlined rather than added to the
+<%!-- Admin-only answer key. Styles are inlined rather than added to the
     player-facing SCSS bundle — this page is a utility printout, not
-    part of the site's look. %>
+    part of the site's look. --%>
 <style>
   .answer-key .pole-card {
     background: white;
@@ -34,17 +34,15 @@
     <div class="small-12 columns">
       <h2>Answer key</h2>
       <p class="meta">
-        <%= length(@poles) %> poles ·
-        <%= Enum.sum(for p <- @poles, do: length(p.puzzlets)) %> attached puzzlets ·
-        <%= length(@withdrawn_poles) %> withdrawn ·
-        <%= length(@retired_poles) %> retired ·
-        <%= length(@unattached) %> unattached
+        <%= length(@poles) %> poles · <%= Enum.sum(for p <- @poles, do: length(p.puzzlets)) %> attached puzzlets · <%= length(
+          @withdrawn_poles
+        ) %> withdrawn · <%= length(@retired_poles) %> retired · <%= length(@unattached) %> unattached
       </p>
     </div>
   </div>
 
   <%= for pole <- @poles do %>
-    <%= render "pole_card.html", pole: pole, owners: @owners %>
+    <%= render("pole_card.html", pole: pole, owners: @owners) %>
   <% end %>
 
   <%= if @withdrawn_poles != [] do %>
@@ -58,7 +56,7 @@
           maps and unclaimable — but kept here so the key stays complete.
         </p>
         <%= for pole <- @withdrawn_poles do %>
-          <%= render "pole_card.html", pole: pole, owners: @owners %>
+          <%= render("pole_card.html", pole: pole, owners: @owners) %>
         <% end %>
       </details>
     </div>
@@ -75,7 +73,7 @@
           so the key stays complete.
         </p>
         <%= for pole <- @retired_poles do %>
-          <%= render "pole_card.html", pole: pole, owners: @owners %>
+          <%= render("pole_card.html", pole: pole, owners: @owners) %>
         <% end %>
       </details>
     </div>

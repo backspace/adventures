@@ -3,6 +3,7 @@ defmodule Registrations.Pages.Details do
   alias Wallaby.Browser
   alias Wallaby.Element
   alias Wallaby.Query
+
   require WaitForIt
 
   def edit_account(session) do
@@ -144,6 +145,7 @@ defmodule Registrations.Pages.Details do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     def present?(session) do
@@ -167,6 +169,7 @@ defmodule Registrations.Pages.Details do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     def present?(session) do
@@ -187,6 +190,7 @@ defmodule Registrations.Pages.Details do
       @moduledoc false
       alias Wallaby.Browser
       alias Wallaby.Query
+
       require WaitForIt
 
       def present?(session) do
@@ -196,7 +200,7 @@ defmodule Registrations.Pages.Details do
       def assert_present(session, message \\ nil) do
         WaitForIt.wait!(safe_present?(session) == {:ok, true})
 
-        if safe_present?(session) != {:ok, true} do
+        unless safe_present?(session) == {:ok, true} do
           raise(message || "Expected attending error to be present")
         end
       end
@@ -204,19 +208,17 @@ defmodule Registrations.Pages.Details do
       def assert_absent(session, message \\ nil) do
         WaitForIt.wait!(safe_present?(session) == {:ok, false})
 
-        if safe_present?(session) != {:ok, false} do
+        unless safe_present?(session) == {:ok, false} do
           raise(message || "Expected attending error to be absent")
         end
       end
 
       defp safe_present?(session) do
-        try do
-          {:ok, present?(session)}
-        rescue
-          Wallaby.StaleReferenceError -> :error
-          Wallaby.QueryError -> :error
-          error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
-        end
+        {:ok, present?(session)}
+      rescue
+        Wallaby.StaleReferenceError -> :error
+        Wallaby.QueryError -> :error
+        error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
       end
 
       defp handle_runtime_dom_error(%RuntimeError{message: message} = error, stacktrace) do
@@ -240,6 +242,7 @@ defmodule Registrations.Pages.Details do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     defp box(tag), do: Query.css("input[type='checkbox'][value='#{tag}']")
@@ -325,19 +328,17 @@ defmodule Registrations.Pages.Details do
   end
 
   defp safe_map_rows(session, selector, expected, mapper) do
-    try do
-      rows = Browser.all(session, Query.css(selector))
+    rows = Browser.all(session, Query.css(selector))
 
-      if expected && length(rows) != expected do
-        :retry
-      else
-        {:ok, Enum.map(rows, mapper)}
-      end
-    rescue
-      Wallaby.StaleReferenceError -> :retry
-      Wallaby.QueryError -> :retry
-      error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
+    if expected && length(rows) != expected do
+      :retry
+    else
+      {:ok, Enum.map(rows, mapper)}
     end
+  rescue
+    Wallaby.StaleReferenceError -> :retry
+    Wallaby.QueryError -> :retry
+    error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
   end
 
   defp handle_runtime_dom_error(%RuntimeError{message: message} = error, stacktrace) do
@@ -347,5 +348,4 @@ defmodule Registrations.Pages.Details do
       reraise error, stacktrace
     end
   end
-
 end

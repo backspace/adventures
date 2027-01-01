@@ -4,8 +4,8 @@ defmodule Registrations.Integration.Admin do
   use Registrations.SwooshHelper
   use Registrations.SetAdventure, adventure: "clandestine-rendezvous"
 
-  import Registrations.TestJsonHelpers, only: [decode_json_from_page: 1]
   import Assertions, only: [assert_lists_equal: 2]
+  import Registrations.TestJsonHelpers, only: [decode_json_from_page: 1]
 
   alias Registrations.Pages.Login
   alias Registrations.Pages.Nav
@@ -238,7 +238,6 @@ defmodule Registrations.Integration.Admin do
     visit(session, "/settings")
     Nav.assert_error_text(session, "Who are you?")
   end
-
 end
 
 defmodule Registrations.Integration.UnmnemonicDevices.Admin do
@@ -248,9 +247,11 @@ defmodule Registrations.Integration.UnmnemonicDevices.Admin do
   use Registrations.SetAdventure, adventure: "unmnemonic-devices"
 
   import Registrations.TestJsonHelpers, only: [decode_json_from_page: 1]
+
   alias Registrations.Pages.Login
   alias Registrations.Pages.Nav
   alias Wallaby.Query
+
   require WaitForIt
 
   test "admin can create and update settings", %{session: session} do
@@ -325,5 +326,4 @@ defmodule Registrations.Integration.UnmnemonicDevices.Admin do
              ]
            }
   end
-
 end

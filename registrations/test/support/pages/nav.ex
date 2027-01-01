@@ -2,6 +2,7 @@ defmodule Registrations.Pages.Nav do
   @moduledoc false
   alias Wallaby.Browser
   alias Wallaby.Query
+
   require WaitForIt
 
   @flash_timeout 10_000
@@ -80,6 +81,7 @@ defmodule Registrations.Pages.Nav do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     @selector "a.logout"
@@ -92,6 +94,7 @@ defmodule Registrations.Pages.Nav do
 
     def click(session) do
       WaitForIt.wait!(safe_has?(session, @selector), timeout: @logout_timeout)
+
       WaitForIt.wait!(
         try do
           Browser.click(session, Query.css(@selector))
@@ -103,6 +106,7 @@ defmodule Registrations.Pages.Nav do
         end,
         timeout: @logout_timeout
       )
+
       WaitForIt.wait!(
         not safe_has?(session, @selector) or
           safe_has?(session, "a.login"),
@@ -111,13 +115,11 @@ defmodule Registrations.Pages.Nav do
     end
 
     defp safe_has?(session, selector) do
-      try do
-        Browser.has?(session, Query.css(selector))
-      rescue
-        Wallaby.StaleReferenceError -> false
-        Wallaby.QueryError -> false
-        error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
-      end
+      Browser.has?(session, Query.css(selector))
+    rescue
+      Wallaby.StaleReferenceError -> false
+      Wallaby.QueryError -> false
+      error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
     end
 
     defp handle_runtime_dom_error(%RuntimeError{message: message} = error, stacktrace) do
@@ -133,6 +135,7 @@ defmodule Registrations.Pages.Nav do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     @selector "a.login"
@@ -151,6 +154,7 @@ defmodule Registrations.Pages.Nav do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     @selector "a.register"
@@ -241,13 +245,11 @@ defmodule Registrations.Pages.Nav do
   end
 
   defp safe_text(session, selector) do
-    try do
-      {:ok, Browser.text(session, Query.css(selector))}
-    rescue
-      Wallaby.StaleReferenceError -> :error
-      Wallaby.QueryError -> :error
-      error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
-    end
+    {:ok, Browser.text(session, Query.css(selector))}
+  rescue
+    Wallaby.StaleReferenceError -> :error
+    Wallaby.QueryError -> :error
+    error in RuntimeError -> handle_runtime_dom_error(error, __STACKTRACE__)
   end
 
   defp handle_runtime_dom_error(%RuntimeError{message: message} = error, stacktrace) do
@@ -262,7 +264,8 @@ defmodule Registrations.Pages.Nav do
     WaitForIt.wait!(flash_text_matches?(session, selector, expected), timeout: @flash_timeout)
 
     {:ok, text} = safe_text(session, selector)
-    if normalize_text(text) != normalize_text(expected) do
+
+    unless normalize_text(text) == normalize_text(expected) do
       raise "Expected #{inspect(expected)}, got #{inspect(text)}"
     end
 

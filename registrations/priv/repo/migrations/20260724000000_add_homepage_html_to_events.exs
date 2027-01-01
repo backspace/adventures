@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddHomepageHtmlToEvents do
+  @moduledoc false
   use Ecto.Migration
 
   # Admin-authored HTML shown on the public LANDGRAB page, below the "visiting

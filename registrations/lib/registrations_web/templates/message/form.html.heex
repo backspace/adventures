@@ -7,11 +7,11 @@
   </div>
 
   <%= if feature_enabled?(:sender_presets) do %>
-    <%# Preset sender picker. Hidden by default; the accompanying JS
+    <%!-- Preset sender picker. Hidden by default; the accompanying JS
         module in `assets/js/landgrab/message-form` un-hides it on
         boot and drives visibility of the freeform inputs below.
         Without JS, the author sees only the freeform inputs — same
-        as pre-feature behaviour. %>
+        as pre-feature behaviour. --%>
     <div class="form-group" data-sender-preset hidden>
       <%= label(:message, :from_preset, "From (preset)", class: "control-label") %>
       <select data-sender-preset-select class="form-control">

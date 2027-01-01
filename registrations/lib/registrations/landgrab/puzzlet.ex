@@ -17,6 +17,7 @@ defmodule Registrations.Landgrab.Puzzlet do
     field(:instructions, :string)
     field(:answer, :string)
     field(:difficulty, :integer)
+
     field(:status, Ecto.Enum,
       values: [:draft, :in_review, :validated, :retired, :withdrawn],
       default: :draft

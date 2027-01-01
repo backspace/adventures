@@ -26,8 +26,8 @@
     <%= form_for :member, Routes.team_member_path(@conn, :add_member, @team), fn f -> %>
       <div class="form-group">
         <%= label(f, :user_id, "Add member", class: "control-label") %>
-        <%# Teamless people first, then (as a separate optgroup) people already
-            on another team; each group alphabetical by email. %>
+        <%!-- Teamless people first, then (as a separate optgroup) people already
+            on another team; each group alphabetical by email. --%>
         <% groups =
           [
             {"No team", Enum.map(@teamless_users, &{&1.email, &1.id})},

@@ -5,16 +5,17 @@ defmodule Registrations.Landgrab do
   alias Registrations.Landgrab.Accessibility
   alias Registrations.Landgrab.Attachment
   alias Registrations.Landgrab.Attempt
-  alias Registrations.Landgrab.OwnershipEvent
   alias Registrations.Landgrab.DeviceToken
   alias Registrations.Landgrab.Event
   alias Registrations.Landgrab.Events
   alias Registrations.Landgrab.Notification
   alias Registrations.Landgrab.OrganiserMessage
+  alias Registrations.Landgrab.OwnershipEvent
   alias Registrations.Landgrab.PlayerStrings
   alias Registrations.Landgrab.Pole
-  alias Registrations.Landgrab.Puzzlet
   alias Registrations.Landgrab.PoleNames
+  alias Registrations.Landgrab.Puzzlet
+  alias Registrations.Landgrab.Regions
   alias Registrations.Landgrab.TeamPuzzlet
   alias Registrations.Landgrab.Thumbnail
   alias Registrations.Repo
@@ -144,8 +145,7 @@ defmodule Registrations.Landgrab do
     else
       uncaptured_playable_puzzlets_by_pole()
       |> Enum.filter(fn {_pole_id, puzzlets} -> Accessibility.prohibitive?(puzzlets, needs) end)
-      |> Enum.map(fn {pole_id, _} -> pole_id end)
-      |> MapSet.new()
+      |> MapSet.new(fn {pole_id, _} -> pole_id end)
     end
   end
 
@@ -563,7 +563,7 @@ defmodule Registrations.Landgrab do
 
     with {:ok, _updated} <-
            Events.update(event, %{
-             relief_started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+             relief_started_at: DateTime.truncate(DateTime.utc_now(), :second)
            }) do
       unless was_on do
         {:ok, message} =
@@ -1340,10 +1340,8 @@ defmodule Registrations.Landgrab do
     if is_nil(event.final_messages_sent_at) and Event.ended?(event, now) &&
          (joined_body || others_body) do
       sent =
-        member_teams()
-        |> Enum.count(fn team ->
-          body =
-            if team.liberation_response == "accepted", do: joined_body, else: others_body
+        Enum.count(member_teams(), fn team ->
+          body = if team.liberation_response == "accepted", do: joined_body, else: others_body
 
           if body do
             persist_and_deliver("message", team.id, nil, body, %{"sender_name" => "Bedab"}, "Bedab")
@@ -1557,7 +1555,7 @@ defmodule Registrations.Landgrab do
         {:error, :already_responded, team.liberation_response}
 
       true ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
 
         {:ok, _} =
           Repo.transaction(fn ->
@@ -1595,7 +1593,7 @@ defmodule Registrations.Landgrab do
         {:error, :not_found}
 
       team ->
-        now = DateTime.utc_now() |> DateTime.truncate(:second)
+        now = DateTime.truncate(DateTime.utc_now(), :second)
         was_liberator = team.liberation_response == "accepted"
 
         {:ok, updated} =
@@ -1845,8 +1843,7 @@ defmodule Registrations.Landgrab do
             active_by_team
             |> Map.get(t.id, [])
             |> Enum.map(&team_board_entry/1),
-          last_claimed:
-            team_board_last_claimed(Map.get(last_claim_by_team, t.id), claim_poles)
+          last_claimed: team_board_last_claimed(Map.get(last_claim_by_team, t.id), claim_poles)
         }
       end)
       |> Enum.sort_by(& &1.name)
@@ -1894,14 +1891,14 @@ defmodule Registrations.Landgrab do
   # The name of the puzzlet's own region (nil when it has none) — the leaf of
   # its inheritance chain, for the supervisor's wrong-answers dashboard.
   defp puzzlet_region_name(%Puzzlet{} = puzzlet) do
-    case Registrations.Landgrab.Regions.puzzlet_inheritance_payload(puzzlet) do
+    case Regions.puzzlet_inheritance_payload(puzzlet) do
       %{region: %{name: name}} -> name
       _ -> nil
     end
   end
 
   defp team_board_region(%Puzzlet{} = puzzlet) do
-    case Registrations.Landgrab.Regions.puzzlet_inheritance_payload(puzzlet) do
+    case Regions.puzzlet_inheritance_payload(puzzlet) do
       %{region: nil} ->
         nil
 
@@ -2284,9 +2281,7 @@ defmodule Registrations.Landgrab do
 
     if team_liberations == 1 do
       defectors =
-        Repo.one(
-          from(c in OwnershipEvent, where: c.kind == "liberate", select: count(c.team_id, :distinct))
-        )
+        Repo.one(from(c in OwnershipEvent, where: c.kind == "liberate", select: count(c.team_id, :distinct)))
 
       body = PlayerStrings.sabuk_first_liberation_body(defectors - 1)
       persist_and_deliver("message", team_id, nil, body, %{"sender_name" => "Sabuk"}, "Sabuk")
@@ -2518,9 +2513,7 @@ defmodule Registrations.Landgrab do
   # Whether any team already holds a capture on this puzzlet (the global
   # consume-once check for normal mode).
   defp puzzlet_captured?(puzzlet_id) do
-    Repo.exists?(
-      from(c in OwnershipEvent, where: c.puzzlet_id == ^puzzlet_id and c.kind == "capture")
-    )
+    Repo.exists?(from(c in OwnershipEvent, where: c.puzzlet_id == ^puzzlet_id and c.kind == "capture"))
   end
 
   defp answers_match?(_type, expected, given) when not (is_binary(expected) and is_binary(given)), do: false

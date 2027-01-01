@@ -1,7 +1,7 @@
-<%# One pole's answer-key card: name, owner, scannable barcode, and its
+<%!-- One pole's answer-key card: name, owner, scannable barcode, and its
     attached puzzlets' questions + answers. Rendered both for live poles and
     (inside a <details>) for poles the endgame boundary has withdrawn.
-    Assigns: @pole, @owners. %>
+    Assigns: @pole, @owners. --%>
 <div class="pole-card">
   <h3><%= pole_name(@pole) %></h3>
   <%= case @owners[@pole.id] do %>
@@ -9,8 +9,7 @@
       <p class="owner unclaimed">Unclaimed</p>
     <% team -> %>
       <p class="owner">
-        Held by <strong><%= team.name %></strong>
-        (<%= member_usernames(team) %>)
+        Held by <strong><%= team.name %></strong> (<%= member_usernames(team) %>)
       </p>
   <% end %>
   <%= barcode_svg(@pole.barcode) %>
@@ -40,10 +39,10 @@
               <% end %>
             </td>
             <td class="meta">
-              difficulty <%= puzzlet.difficulty %> ·
-              <%= puzzlet.answer_type %> ·
-              <%= puzzlet.status %>
-              <%= if puzzlet.validator_only do %>· ★ validators only<% end %>
+              difficulty <%= puzzlet.difficulty %> · <%= puzzlet.answer_type %> · <%= puzzlet.status %>
+              <%= if puzzlet.validator_only do %>
+                · ★ validators only
+              <% end %>
             </td>
           </tr>
         <% end %>

@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.TagNfcPuzzletsRequiresNfc do
+  @moduledoc false
   use Ecto.Migration
 
   # Flag every NFC-answer puzzlet with the `requires_nfc` accessibility tag, so

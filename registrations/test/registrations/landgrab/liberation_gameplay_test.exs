@@ -13,19 +13,16 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
   alias Registrations.Landgrab.Notification
   alias Registrations.Landgrab.PlayerStrings
 
-  defp accept!(team),
-    do: team |> Ecto.Changeset.change(liberation_response: "accepted") |> Repo.update!()
+  defp accept!(team), do: team |> Ecto.Changeset.change(liberation_response: "accepted") |> Repo.update!()
 
-  defp decline!(team),
-    do: team |> Ecto.Changeset.change(liberation_response: "declined") |> Repo.update!()
+  defp decline!(team), do: team |> Ecto.Changeset.change(liberation_response: "declined") |> Repo.update!()
 
-  defp ago(seconds),
-    do: DateTime.utc_now() |> DateTime.add(-seconds, :second) |> DateTime.truncate(:second)
+  defp ago(seconds), do: DateTime.utc_now() |> DateTime.add(-seconds, :second) |> DateTime.truncate(:second)
 
   describe "team_liberation_stance/1" do
     test "liberator only once accepted; everyone else captures" do
-      accepted = insert(:team) |> accept!()
-      declined = insert(:team) |> decline!()
+      accepted = :team |> insert() |> accept!()
+      declined = :team |> insert() |> decline!()
       undecided = insert(:team)
 
       assert Landgrab.team_liberation_stance(accepted.id) == :liberator
@@ -42,7 +39,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       owner = insert(:team)
       insert(:ownership_event, puzzlet: puzzlet, team: owner, pole_id: pole.id)
 
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
       capturer = insert(:team)
 
       # Global consume-once still locks out the capture side...
@@ -58,11 +55,12 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       owner = insert(:team)
       insert(:ownership_event, puzzlet: puzzlet, team: owner, pole_id: pole.id)
 
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
       capturer = insert(:team)
 
       locked_for = fn team_id ->
-        Landgrab.list_poles_with_state(team_id)
+        team_id
+        |> Landgrab.list_poles_with_state()
         |> Enum.find(&(&1.pole.id == pole.id))
         |> Map.fetch!(:locked?)
       end
@@ -88,7 +86,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       pole = insert(:pole)
       p1 = insert(:puzzlet, pole: pole, status: :validated, difficulty: 1)
       insert(:puzzlet, pole: pole, status: :validated, difficulty: 2)
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
       insert(:user, team_id: liberator.id)
       # Their own earlier capture — fair game to liberate.
       insert(:ownership_event, puzzlet: p1, team: liberator, pole_id: pole.id, inserted_at: ago(60))
@@ -101,7 +99,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
     test "never-claimed ground still serves a liberator — they can work any stake" do
       pole = insert(:pole)
       puzzlet = insert(:puzzlet, pole: pole, status: :validated)
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
 
       assert {:ok, payload} = Landgrab.scan_payload(pole.barcode, liberator.id)
       assert payload.active_puzzlet && payload.active_puzzlet.id == puzzlet.id
@@ -113,7 +111,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       owner = insert(:team)
       insert(:ownership_event, puzzlet: puzzlet, team: owner, pole_id: pole.id, inserted_at: ago(120))
 
-      other_liberator = insert(:team) |> accept!()
+      other_liberator = :team |> insert() |> accept!()
 
       insert(:ownership_event,
         kind: "liberate",
@@ -125,7 +123,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
 
       # A fresh liberator walking up to already-freed ground isn't refused. It
       # stays freed, and per-team serving offers the relic they haven't solved.
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
       assert {:ok, payload} = Landgrab.scan_payload(pole.barcode, liberator.id)
       assert payload.active_puzzlet && payload.active_puzzlet.id == puzzlet.id
       assert Landgrab.pole_liberated?(pole)
@@ -139,7 +137,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       owner = insert(:team)
       insert(:ownership_event, puzzlet: puzzlet, team: owner, pole_id: pole.id, inserted_at: ago(60))
 
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
       user = insert(:user, team_id: liberator.id)
       insert(:team_puzzlet, team: liberator, puzzlet: puzzlet, pole: pole)
 
@@ -197,7 +195,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
     end
 
     test "freed by someone else mid-solve → the answer still counts; the zone was already free and stays free", ctx do
-      other = insert(:team) |> accept!()
+      other = :team |> insert() |> accept!()
 
       insert(:ownership_event,
         kind: "liberate",
@@ -247,7 +245,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       first_owner = insert(:team)
       insert(:ownership_event, puzzlet: puzzlet, team: first_owner, pole_id: pole.id, inserted_at: ago(120))
 
-      liberator = insert(:team) |> accept!()
+      liberator = :team |> insert() |> accept!()
 
       insert(:ownership_event,
         kind: "liberate",
@@ -290,7 +288,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       pole = insert(:pole)
       p1 = insert(:puzzlet, pole: pole, status: :validated, difficulty: 1)
       insert(:puzzlet, pole: pole, status: :validated, difficulty: 2)
-      decliner = insert(:team) |> decline!()
+      decliner = :team |> insert() |> decline!()
       insert(:user, team_id: decliner.id)
       insert(:ownership_event, puzzlet: p1, team: decliner, pole_id: pole.id, inserted_at: ago(60))
 
@@ -336,7 +334,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
     end
 
     test "the first unclaim triggers a Sabuk message to that team" do
-      team = insert(:team) |> accept!()
+      team = :team |> insert() |> accept!()
       liberate_first_pole(team, "x")
 
       assert [msg] = sabuk_messages(team.id)
@@ -345,7 +343,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
     end
 
     test "a team's later unclaims send no further Sabuk message" do
-      team = insert(:team) |> accept!()
+      team = :team |> insert() |> accept!()
       user = insert(:user, team_id: team.id)
 
       {pole1, pz1} = owned_pole_for("a")
@@ -361,13 +359,13 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
     end
 
     test "different teams cycle through the set in defection order" do
-      a = insert(:team) |> accept!()
+      a = :team |> insert() |> accept!()
       liberate_first_pole(a, "a")
 
-      b = insert(:team) |> accept!()
+      b = :team |> insert() |> accept!()
       liberate_first_pole(b, "b")
 
-      c = insert(:team) |> accept!()
+      c = :team |> insert() |> accept!()
       liberate_first_pole(c, "c")
 
       assert [ma] = sabuk_messages(a.id)
@@ -378,7 +376,7 @@ defmodule Registrations.Landgrab.LiberationGameplayTest do
       assert mb.body == PlayerStrings.sabuk_first_liberation_body(1)
       assert mc.body == PlayerStrings.sabuk_first_liberation_body(2)
       # All distinct — the point of cycling.
-      assert Enum.uniq([ma.body, mb.body, mc.body]) |> length() == 3
+      assert [ma.body, mb.body, mc.body] |> Enum.uniq() |> length() == 3
     end
   end
 end

@@ -13,6 +13,7 @@ defmodule Registrations.Landgrab.BarcodeAnswerTest do
 
   defp barcode_puzzlet(answer) do
     pole = insert(:pole)
+
     puzzlet =
       insert(:puzzlet, pole: pole, status: :validated, answer_type: :barcode, answer: answer)
 

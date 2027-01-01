@@ -7,13 +7,12 @@ defmodule Registrations.Landgrab.ReliefTest do
   alias Registrations.Landgrab.Events
   alias Registrations.Landgrab.Notification
 
-  defp message_count,
-    do: Repo.aggregate(from(n in Notification, where: n.type == "message"), :count)
+  defp message_count, do: Repo.aggregate(from(n in Notification, where: n.type == "message"), :count)
 
   defp turn_relief_on do
     {:ok, _} =
       Events.update(Events.current(), %{
-        relief_started_at: DateTime.utc_now() |> DateTime.truncate(:second)
+        relief_started_at: DateTime.truncate(DateTime.utc_now(), :second)
       })
   end
 

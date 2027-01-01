@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.MinSupportedBuild do
+  @moduledoc false
   use Ecto.Migration
 
   @prefix "landgrab"
@@ -10,23 +11,17 @@ defmodule Registrations.Repo.Migrations.MinSupportedBuild do
   def up do
     rename(table(:events, prefix: @prefix), :latest_build_ios, to: :min_supported_build_ios)
 
-    rename(table(:events, prefix: @prefix), :latest_build_android,
-      to: :min_supported_build_android
-    )
+    rename(table(:events, prefix: @prefix), :latest_build_android, to: :min_supported_build_android)
 
     # The carried-over values were the highest builds ever *seen*; as a floor
     # they'd nag everyone below an unavailable build. Clear them — a null floor
     # shows no banner until an admin sets a real minimum.
-    execute(
-      "UPDATE #{@prefix}.events SET min_supported_build_ios = NULL, min_supported_build_android = NULL"
-    )
+    execute("UPDATE #{@prefix}.events SET min_supported_build_ios = NULL, min_supported_build_android = NULL")
   end
 
   def down do
     rename(table(:events, prefix: @prefix), :min_supported_build_ios, to: :latest_build_ios)
 
-    rename(table(:events, prefix: @prefix), :min_supported_build_android,
-      to: :latest_build_android
-    )
+    rename(table(:events, prefix: @prefix), :min_supported_build_android, to: :latest_build_android)
   end
 end

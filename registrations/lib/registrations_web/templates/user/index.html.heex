@@ -26,11 +26,13 @@
           <td><%= user.voicepass %></td>
           <td
             class="attending"
-            data-sort={case user.attending do
-              true -> "0"
-              nil -> "1"
-              _ -> "2"
-            end}
+            data-sort={
+              case user.attending do
+                true -> "0"
+                nil -> "1"
+                _ -> "2"
+              end
+            }
           >
             <%= symbol_for_boolean(user.attending) %>
           </td>

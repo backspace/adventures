@@ -2,6 +2,8 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
   use RegistrationsWeb.ConnCase
 
   alias Registrations.Landgrab
+  alias Registrations.Landgrab.Event
+  alias Registrations.Landgrab.OwnershipEvent
 
   setup %{conn: conn} do
     # Gameplay (scanning, answering) is gated on the event having started,
@@ -429,7 +431,7 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
 
       assert body["error"]["code"] == "not_active"
       # And it didn't sneak through a capture.
-      assert Registrations.Repo.aggregate(Registrations.Landgrab.OwnershipEvent, :count) == 0
+      assert Registrations.Repo.aggregate(OwnershipEvent, :count) == 0
     end
   end
 
@@ -566,7 +568,7 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
 
       assert body["error"]["code"] == "not_started"
       # And nothing slipped through to a capture.
-      assert Registrations.Repo.aggregate(Registrations.Landgrab.OwnershipEvent, :count) == 0
+      assert Registrations.Repo.aggregate(OwnershipEvent, :count) == 0
     end
 
     test "listing poles is still allowed", %{conn: conn} do
@@ -601,7 +603,7 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
 
       assert body["error"]["code"] == "game_over"
       # And nothing slipped through to a capture.
-      assert Registrations.Repo.aggregate(Registrations.Landgrab.OwnershipEvent, :count) == 0
+      assert Registrations.Repo.aggregate(OwnershipEvent, :count) == 0
     end
   end
 
@@ -647,9 +649,9 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
   defp future_event, do: put_event(DateTime.add(DateTime.utc_now(), 3600, :second))
 
   defp put_event(start_time) do
-    Registrations.Repo.delete_all(Registrations.Landgrab.Event)
+    Registrations.Repo.delete_all(Event)
 
-    Registrations.Repo.insert!(%Registrations.Landgrab.Event{
+    Registrations.Repo.insert!(%Event{
       name: "Simulation",
       start_time: DateTime.truncate(start_time, :second)
     })
@@ -659,10 +661,10 @@ defmodule RegistrationsWeb.Landgrab.PolesApiTest do
   # endgame window has already closed — the game is over. The endgame is
   # centred on the default pole's coordinates so scanning stays in-zone.
   defp ended_event do
-    Registrations.Repo.delete_all(Registrations.Landgrab.Event)
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    Registrations.Repo.delete_all(Event)
+    now = DateTime.truncate(DateTime.utc_now(), :second)
 
-    Registrations.Repo.insert!(%Registrations.Landgrab.Event{
+    Registrations.Repo.insert!(%Event{
       name: "Simulation",
       start_time: DateTime.add(now, -7200, :second),
       endgame_latitude: 51.04,

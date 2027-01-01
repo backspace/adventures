@@ -31,7 +31,9 @@
                     <%= risk_aversion_integer_to_string()[@user.risk_aversion] %>
                   </td>
                 <% end %>
-                <td class="proposed-team-name" data-label="Team name"><%= @user.proposed_team_name %></td>
+                <td class="proposed-team-name" data-label="Team name">
+                  <%= @user.proposed_team_name %>
+                </td>
               </tr>
             <% end %>
             <%= for user <- @relationships.mutuals do %>
@@ -49,7 +51,9 @@
                   </td>
                 <% end %>
                 <td
-                  class={"proposed-team-name #{class_for_attribute(@user, user, :proposed_team_name)}"}
+                  class={
+                    "proposed-team-name #{class_for_attribute(@user, user, :proposed_team_name)}"
+                  }
                   data-label="Team name"
                 >
                   <%= symbol_for_attribute(@user, user, :proposed_team_name) %> <%= user.proposed_team_name %>

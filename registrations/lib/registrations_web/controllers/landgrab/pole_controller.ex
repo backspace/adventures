@@ -141,8 +141,7 @@ defmodule RegistrationsWeb.Landgrab.PoleController do
   defp parse_exclude(nil), do: []
   defp parse_exclude(""), do: []
 
-  defp parse_exclude(csv) when is_binary(csv),
-    do: csv |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+  defp parse_exclude(csv) when is_binary(csv), do: csv |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 
   defp parse_exclude(_), do: []
 end

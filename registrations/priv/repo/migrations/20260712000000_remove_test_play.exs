@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.RemoveTestPlay do
+  @moduledoc false
   use Ecto.Migration
 
   # Test play is retired in favour of staging rehearsals with the

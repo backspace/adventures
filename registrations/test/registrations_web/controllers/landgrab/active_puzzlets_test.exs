@@ -24,8 +24,7 @@ defmodule RegistrationsWeb.Landgrab.ActivePuzzletsTest do
       # Scanning is gated on the event having started.
       Registrations.Repo.insert!(%Registrations.Landgrab.Event{
         name: "Simulation",
-        start_time:
-          DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
+        start_time: DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)
       })
 
       team = insert(:team)
@@ -68,6 +67,7 @@ defmodule RegistrationsWeb.Landgrab.ActivePuzzletsTest do
       # Rival scans then captures the easy one — answering requires an
       # active row now.
       Landgrab.scan_payload(p.barcode, other.id, other_user.id)
+
       Landgrab.record_attempt(
         Registrations.Repo.get(Registrations.Landgrab.Puzzlet, easy.id),
         other.id,

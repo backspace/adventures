@@ -2,9 +2,9 @@ defmodule RegistrationsWeb.TeamNegotiationController do
   use RegistrationsWeb, :controller
 
   alias Registrations.Repo
+  alias RegistrationsWeb.JSONAPI.TeamNegotiationView
   alias RegistrationsWeb.TeamFinder
   alias RegistrationsWeb.User
-  alias RegistrationsWeb.JSONAPI.TeamNegotiationView
 
   action_fallback(RegistrationsWeb.FallbackController)
 

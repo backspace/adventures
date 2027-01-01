@@ -263,10 +263,10 @@ defmodule Registrations.Landgrab.Validations do
             if status in @removed_statuses do
               validation_schema = if schema == Pole, do: PoleValidation, else: PuzzletValidation
 
-              from(v in validation_schema,
-                where: field(v, ^fk) == ^id and v.status not in ["accepted", "rejected"]
+              Repo.update_all(
+                from(v in validation_schema, where: field(v, ^fk) == ^id and v.status not in ["accepted", "rejected"]),
+                set: [status: "rejected"]
               )
-              |> Repo.update_all(set: [status: "rejected"])
             end
 
             true
@@ -546,9 +546,7 @@ defmodule Registrations.Landgrab.Validations do
   defp do_submit_puzzlet_validation(v, attrs) do
     result =
       Repo.transaction(fn ->
-        Repo.delete_all(
-          from(c in PuzzletValidationComment, where: c.puzzlet_validation_id == ^v.id)
-        )
+        Repo.delete_all(from(c in PuzzletValidationComment, where: c.puzzlet_validation_id == ^v.id))
 
         Enum.each(Map.get(attrs, "suggestions", []), fn s ->
           case %PuzzletValidationComment{}
@@ -602,9 +600,7 @@ defmodule Registrations.Landgrab.Validations do
           Repo.transaction(fn ->
             # A pole you couldn't find has no field suggestions — drop any
             # left over from an earlier submission this validation.
-            Repo.delete_all(
-              from(c in PoleValidationComment, where: c.pole_validation_id == ^v.id)
-            )
+            Repo.delete_all(from(c in PoleValidationComment, where: c.pole_validation_id == ^v.id))
 
             changeset =
               v
@@ -873,8 +869,7 @@ defmodule Registrations.Landgrab.Validations do
 
   # A `location` suggestion carries a JSON bundle so one accept moves the
   # pole's whole position (lat/lng + accuracy + offset) at once.
-  defp apply_pole_suggestion(%PoleValidationComment{field: "location"} = c, suggested)
-       when is_binary(suggested) do
+  defp apply_pole_suggestion(%PoleValidationComment{field: "location"} = c, suggested) when is_binary(suggested) do
     parent = Repo.get!(PoleValidation, c.pole_validation_id)
     pole = Repo.get!(Pole, parent.pole_id)
 

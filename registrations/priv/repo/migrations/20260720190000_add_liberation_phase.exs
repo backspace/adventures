@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddLiberationPhase do
+  @moduledoc false
   use Ecto.Migration
 
   # Phase-0 plumbing for the liberation phase ("conspiracy"): a scheduled,

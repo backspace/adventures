@@ -9,7 +9,7 @@ defmodule Registrations.Landgrab.OwnershipEventTest do
 
   # Explicit, ordered timestamps so "newest wins" is deterministic (inserts in
   # the same second would otherwise tie).
-  defp at(minute), do: ~U[2026-07-20 12:00:00Z] |> DateTime.add(minute * 60, :second)
+  defp at(minute), do: DateTime.add(~U[2026-07-20 12:00:00Z], minute * 60, :second)
 
   describe "current_owner_team_id_for_pole/1 (newest capture wins)" do
     test "nil when the pole has no captures" do

@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddPoleIdToCaptures do
+  @moduledoc false
   use Ecto.Migration
 
   def change do
@@ -10,11 +11,14 @@ defmodule Registrations.Repo.Migrations.AddPoleIdToCaptures do
     # real-game captures continue to resolve the pole via the
     # puzzlet's own `pole_id`.
     alter table("captures", prefix: "landgrab") do
-      add(:pole_id, references("poles",
-        prefix: "landgrab",
-        type: :binary_id,
-        on_delete: :nothing
-      ))
+      add(
+        :pole_id,
+        references("poles",
+          prefix: "landgrab",
+          type: :binary_id,
+          on_delete: :nothing
+        )
+      )
     end
 
     create(index("captures", [:pole_id], prefix: "landgrab"))

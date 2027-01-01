@@ -48,7 +48,7 @@ defmodule Registrations.Landgrab.Accessibility do
   @spec effective_tags(Puzzlet.t()) :: MapSet.t(String.t())
   def effective_tags(%Puzzlet{} = puzzlet) do
     inherited = Regions.inherited(puzzlet.region_id).inherited_tags
-    to_set(puzzlet.accessibility_tags) |> MapSet.union(to_set(inherited))
+    puzzlet.accessibility_tags |> to_set() |> MapSet.union(to_set(inherited))
   end
 
   @doc """
@@ -66,7 +66,7 @@ defmodule Registrations.Landgrab.Accessibility do
   """
   @spec conflicting_tags(Enumerable.t(), Enumerable.t()) :: [String.t()]
   def conflicting_tags(needs, demands) do
-    MapSet.intersection(to_set(needs), to_set(demands)) |> Enum.sort()
+    needs |> to_set() |> MapSet.intersection(to_set(demands)) |> Enum.sort()
   end
 
   @doc """
@@ -93,8 +93,7 @@ defmodule Registrations.Landgrab.Accessibility do
   """
   @spec prohibitive?([Puzzlet.t()], Enumerable.t()) :: boolean()
   def prohibitive?([], _needs), do: false
-  def prohibitive?(puzzlets, needs) when is_list(puzzlets),
-    do: not Enum.any?(puzzlets, &doable?(&1, needs))
+  def prohibitive?(puzzlets, needs) when is_list(puzzlets), do: not Enum.any?(puzzlets, &doable?(&1, needs))
 
   @doc """
   Union of a team's members' accessibility needs, as a `MapSet`. Empty for a nil

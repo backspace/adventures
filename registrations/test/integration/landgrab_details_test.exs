@@ -34,6 +34,7 @@ defmodule Registrations.Integration.LandgrabDetails do
     visit(session, "/details")
 
     assert Details.Attending.present?(session), "Expected the attending question under landgrab"
+
     refute Details.accessibility_tags().checked?(session, "stairs"),
            "Expected the stairs tag to start unchecked"
 
@@ -57,7 +58,6 @@ defmodule Registrations.Integration.LandgrabDetails do
     Details.submit(session)
 
     Nav.assert_info_text(session, "Your details were saved")
-    Details.accessibility_tags().assert_checked(session, "stairs",
-      "Expected the tag to persist after a successful save")
+    Details.accessibility_tags().assert_checked(session, "stairs", "Expected the tag to persist after a successful save")
   end
 end

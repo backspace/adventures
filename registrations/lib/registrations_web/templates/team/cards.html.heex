@@ -123,12 +123,12 @@
 <div class="team-cards-intro">
   <h2>Team cards</h2>
   <p>
-    Print and cut these out. On the day, a group joins by opening
-    <strong>Join a team</strong> in the app and scanning the QR — or
+    Print and cut these out. On the day, a group joins by opening <strong>Join a team</strong>
+    in the app and scanning the QR — or
     typing the code below it.
   </p>
   <form method="get">
-    <%# Hidden field so unchecking (which sends nothing) reads as "false". %>
+    <%!-- Hidden field so unchecking (which sends nothing) reads as "false". --%>
     <input type="hidden" name="hide_with_members" value="false" />
     <label>
       <input

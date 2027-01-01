@@ -1,4 +1,6 @@
 defmodule Mix.Tasks.Landgrab.Assets do
+  @shortdoc "Regenerate LANDGRAB OG image + app icon from live templates"
+
   @moduledoc """
   Regenerate LANDGRAB image artifacts from the live Phoenix templates.
 
@@ -37,8 +39,6 @@ defmodule Mix.Tasks.Landgrab.Assets do
   @og_path "priv/static/images/landgrab/meta.png"
   @icon_path "../landgrab_app/assets/icon/icon.png"
 
-  @shortdoc "Regenerate LANDGRAB OG image + app icon from live templates"
-
   @impl Mix.Task
   def run(_args) do
     ensure_server_up()
@@ -49,9 +49,7 @@ defmodule Mix.Tasks.Landgrab.Assets do
   end
 
   defp ensure_server_up do
-    case System.cmd("curl", ["-sS", "-o", "/dev/null", "-w", "%{http_code}", @base_url],
-           stderr_to_stdout: true
-         ) do
+    case System.cmd("curl", ["-sS", "-o", "/dev/null", "-w", "%{http_code}", @base_url], stderr_to_stdout: true) do
       {"200" <> _, 0} ->
         :ok
 
@@ -92,7 +90,7 @@ defmodule Mix.Tasks.Landgrab.Assets do
         stderr_to_stdout: true
       )
 
-    if status != 0 do
+    unless status == 0 do
       Mix.shell().error(output)
       Mix.raise("flutter_launcher_icons failed (exit #{status})")
     end
@@ -110,7 +108,7 @@ defmodule Mix.Tasks.Landgrab.Assets do
 
     {output, status} = System.cmd(@chrome, args, stderr_to_stdout: true)
 
-    if status != 0 do
+    unless status == 0 do
       Mix.shell().error(output)
       Mix.raise("Chrome screenshot failed for #{url} (exit #{status})")
     end
@@ -120,7 +118,7 @@ defmodule Mix.Tasks.Landgrab.Assets do
     {output, status} =
       System.cmd("sips", ["-c", height, width, src, "--out", dst], stderr_to_stdout: true)
 
-    if status != 0 do
+    unless status == 0 do
       Mix.shell().error(output)
       Mix.raise("sips crop failed (exit #{status})")
     end

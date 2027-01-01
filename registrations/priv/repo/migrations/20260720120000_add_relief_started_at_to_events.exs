@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddReliefStartedAtToEvents do
+  @moduledoc false
   use Ecto.Migration
 
   # The relief valve: a supervisor-flipped mode that re-opens stakes when the

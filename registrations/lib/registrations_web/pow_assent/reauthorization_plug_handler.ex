@@ -14,8 +14,8 @@ defmodule RegistrationsWeb.PowAssent.ReauthorizationPlugHandler do
   creates a brand-new account. This override closes that hole.
   """
 
-  alias PowAssent.Phoenix.ReauthorizationPlugHandler, as: Default
   alias Pow.Phoenix.RegistrationController
+  alias PowAssent.Phoenix.ReauthorizationPlugHandler, as: Default
 
   defdelegate reauthorize?(conn, config), to: Default
   defdelegate reauthorize(conn, provider, config), to: Default

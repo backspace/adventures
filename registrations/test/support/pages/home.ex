@@ -47,6 +47,7 @@ defmodule Registrations.Pages.Home do
     @moduledoc false
     alias Wallaby.Browser
     alias Wallaby.Query
+
     require WaitForIt
 
     @selector "#pi"

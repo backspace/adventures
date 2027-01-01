@@ -16,7 +16,10 @@ defmodule RegistrationsWeb.TestController do
 
   def reset(conn, params) do
     # Truncate all waydowntown tables - CASCADE handles foreign key dependencies
-    Repo.query!("TRUNCATE waydowntown.validation_comments, waydowntown.specification_validations, waydowntown.reveals, waydowntown.submissions, waydowntown.participations, waydowntown.runs, waydowntown.answers, waydowntown.specifications, waydowntown.regions CASCADE")
+    Repo.query!(
+      "TRUNCATE waydowntown.validation_comments, waydowntown.specification_validations, waydowntown.reveals, waydowntown.submissions, waydowntown.participations, waydowntown.runs, waydowntown.answers, waydowntown.specifications, waydowntown.regions CASCADE"
+    )
+
     # Truncate public-schema role tables
     Repo.query!("TRUNCATE user_roles CASCADE")
 

@@ -11,6 +11,8 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
   # Authorized redirect URI directly, so we register the HTTPS
   # `mobile_bounce` URL in Google Console and let it hand off to the
   # scheme via a 302 (see `mobile_bounce/2`).
+  alias RegistrationsWeb.PowAssent.UserIdentities
+
   @mobile_scheme "ca.chromatin.poles"
 
   @spec new(Conn.t(), map()) :: Conn.t()
@@ -41,7 +43,7 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
   @spec callback(Conn.t(), map()) :: Conn.t()
   def callback(conn, %{"provider" => provider} = params) do
     session_params = Map.fetch!(params, "session_params")
-    params         = Map.drop(params, ["provider", "session_params"])
+    params = Map.drop(params, ["provider", "session_params"])
 
     conn
     |> Conn.put_private(:pow_assent_session_params, session_params)
@@ -148,7 +150,8 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
     # validate_id_token still *requires the key to exist*; an empty map
     # passes nonce validation (nothing on either side to compare).
     apple_config =
-      Assent.Strategy.Apple.default_config([])
+      []
+      |> Assent.Strategy.Apple.default_config()
       |> Keyword.put(:client_id, bundle_id)
       |> Keyword.put(:session_params, %{})
 
@@ -181,6 +184,7 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
 
       {:error, reason} ->
         require Logger
+
         Logger.warning("Apple native sign-in rejected: #{inspect(reason)}")
 
         conn
@@ -205,7 +209,7 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
     # trust to link into an existing account. A manually-entered prompt email
     # arrives via `client_user` and must never link — only create.
     verified_email =
-      if claims["email_verified"] in [true, "true"], do: claims["email"], else: nil
+      if claims["email_verified"] in [true, "true"], do: claims["email"]
 
     email = claims["email"] || Map.get(client_user, "email")
 
@@ -267,7 +271,7 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
 
     case existing_user do
       %RegistrationsWeb.User{} = user ->
-        case RegistrationsWeb.PowAssent.UserIdentities.upsert(user, user_identity_params) do
+        case UserIdentities.upsert(user, user_identity_params) do
           {:ok, _identity} -> {:ok, user}
           {:error, _reason} -> {:error, :link_failed}
         end
@@ -276,7 +280,7 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
         # nil (not %{}) as the third arg is load-bearing: PowAssent takes the
         # email from `user_params` only when `user_id_params` is nil — pass a
         # map and it reads the email from THAT instead, dropping ours.
-        RegistrationsWeb.PowAssent.UserIdentities.create_user(user_identity_params, user_params, nil)
+        UserIdentities.create_user(user_identity_params, user_params, nil)
     end
   end
 

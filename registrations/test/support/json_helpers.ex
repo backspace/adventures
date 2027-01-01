@@ -2,6 +2,7 @@ defmodule Registrations.TestJsonHelpers do
   @moduledoc false
 
   import Wallaby.Browser, only: [page_source: 1]
+
   require WaitForIt
 
   def decode_json_from_page(session) do

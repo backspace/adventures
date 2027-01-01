@@ -1,4 +1,5 @@
 defmodule Registrations.Repo.Migrations.AddNotifications do
+  @moduledoc false
   use Ecto.Migration
 
   def change do
@@ -9,19 +10,29 @@ defmodule Registrations.Repo.Migrations.AddNotifications do
     create table("notifications", primary_key: false, prefix: "landgrab") do
       add(:id, :binary_id, primary_key: true)
       add(:type, :string, null: false)
-      add(:recipient_team_id, references("teams",
-        prefix: "public",
-        type: :binary_id,
-        on_delete: :delete_all
-      ), null: false)
+
+      add(
+        :recipient_team_id,
+        references("teams",
+          prefix: "public",
+          type: :binary_id,
+          on_delete: :delete_all
+        ),
+        null: false
+      )
+
       # Sender is nullable so system-generated notifications ("event
       # is starting", etc.) can flow through the same table without a
       # sentinel team row.
-      add(:sender_team_id, references("teams",
-        prefix: "public",
-        type: :binary_id,
-        on_delete: :nilify_all
-      ))
+      add(
+        :sender_team_id,
+        references("teams",
+          prefix: "public",
+          type: :binary_id,
+          on_delete: :nilify_all
+        )
+      )
+
       add(:body, :text, null: false)
       # Typed extra payload: for attacks this holds `pole_id` and
       # `attacker_team_name`; for chat it will hold whatever the chat
@@ -32,8 +43,6 @@ defmodule Registrations.Repo.Migrations.AddNotifications do
       timestamps()
     end
 
-    create(index("notifications", [:recipient_team_id, :inserted_at],
-      prefix: "landgrab"
-    ))
+    create(index("notifications", [:recipient_team_id, :inserted_at], prefix: "landgrab"))
   end
 end

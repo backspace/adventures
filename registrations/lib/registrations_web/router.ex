@@ -10,6 +10,7 @@ defmodule RegistrationsWeb.Router do
   alias Pow.Plug.RequireAuthenticated
   alias Pow.Plug.Session
   alias PowPersistentSession.Plug.Cookie
+  alias RegistrationsWeb.Plugs.RegistrationClosed
   alias RegistrationsWeb.Plugs.ReloadUser
   alias RegistrationsWeb.Plugs.RequireRole
   alias RegistrationsWeb.Plugs.Settings
@@ -18,7 +19,7 @@ defmodule RegistrationsWeb.Router do
     plug(:accepts, ["html"])
     plug(:fetch_session)
     plug(:fetch_flash)
-    plug(RegistrationsWeb.Plugs.RegistrationClosed)
+    plug(RegistrationClosed)
     plug(:protect_from_forgery)
     plug(:put_secure_browser_headers)
 
@@ -46,7 +47,7 @@ defmodule RegistrationsWeb.Router do
   pipeline :pow_api do
     plug(:accepts, ["json"])
     plug(RegistrationsWeb.PowAuthPlug, otp_app: :registrations)
-    plug(RegistrationsWeb.Plugs.RegistrationClosed)
+    plug(RegistrationClosed)
   end
 
   pipeline :pow_api_protected do

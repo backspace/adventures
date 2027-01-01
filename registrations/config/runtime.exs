@@ -48,29 +48,30 @@ spam_strings =
   |> String.split(",", trim: true)
   |> Enum.map(&String.trim/1)
 
-config :registrations,
-  spam_strings: spam_strings
-
-# Whether to show the placeholder page to unauthenticated visitors.
-# Read at boot so staging/prod can flip it via a Coolify env-var change
-# + restart, with no redeploy. Defaults to false when unset.
-config :registrations,
-  placeholder: System.get_env("PLACEHOLDER") == "true"
-
-# Distinguishes deployments (production vs staging vs local) so the layout
-# can advertise non-production environments visually. Defaults to the
-# `config_env()` name when DEPLOY_ENV isn't set — so prod machines that
-# don't opt in are still labelled "production".
 deploy_env =
   System.get_env("DEPLOY_ENV") ||
     case config_env() do
       :prod -> "production"
       :dev -> "development"
+      # Whether to show the placeholder page to unauthenticated visitors.
+      # Read at boot so staging/prod can flip it via a Coolify env-var change
+      # + restart, with no redeploy. Defaults to false when unset.
       :test -> "test"
     end
 
 config :registrations,
   deploy_env: deploy_env
+
+config :registrations,
+  placeholder: System.get_env("PLACEHOLDER") == "true"
+
+config :registrations,
+  spam_strings: spam_strings
+
+# Distinguishes deployments (production vs staging vs local) so the layout
+# can advertise non-production environments visually. Defaults to the
+# `config_env()` name when DEPLOY_ENV isn't set — so prod machines that
+# don't opt in are still labelled "production".
 
 # Use the Redis-backed Pow cache whenever REDIS_URL is set, so sessions persist
 # across server restarts. Required in prod; optional in dev (set REDIS_URL to
@@ -163,58 +164,6 @@ if config_env() == :prod do
     POST /session and all authenticated requests will crash with :noproc.
     """
 
-  config :registrations, Registrations.Mailer,
-    adapter: Swoosh.Adapters.Mailgun,
-    api_key: mailgun_api_key,
-    domain: mailgun_domain
-
-  config :registrations, Registrations.Repo,
-    # ssl: true,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-    socket_options: maybe_ipv6
-
-  config :registrations, RegistrationsWeb.Endpoint,
-    url: [host: host, port: 443, scheme: "https"],
-    http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
-      # See the documentation on https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html
-      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0},
-      port: port
-    ],
-    secret_key_base: secret_key_base
-
-  config :registrations,
-    location: location,
-    base_url: base_url,
-    start_time: start_time
-
-  # Feature flags read at boot, so staging/prod can flip them via a Coolify
-  # env-var change + restart, with no redeploy. Each defaults to false unless
-  # its var is exactly "true".
-  #   REQUEST_CONFIRMATION — the user details form shows (and requires) the
-  #     "Are you attending?" field (see user.ex details_changeset and
-  #     user/edit.html.heex).
-  #   REGISTRATION_CLOSED — new self sign-ups are truly blocked: the sign-up
-  #     endpoints stop creating accounts (see Plugs.RegistrationClosed).
-  #     Invitations, login, password reset, and detail edits stay open.
-  #   REGISTRATION_WARNING — a soft banner warning that registration is closing;
-  #     does NOT block anything (see register_or_accept_invitation.html.eex).
-  config :registrations,
-    request_confirmation: System.get_env("REQUEST_CONFIRMATION") == "true",
-    registration_closed: System.get_env("REGISTRATION_CLOSED") == "true",
-    registration_warning: System.get_env("REGISTRATION_WARNING") == "true"
-
-  config :sentry, dsn: sentry_dsn
-
-  # Optional OAuth providers. Each is wired in only when its full set
-  # of env vars is present; missing vars just mean the button won't
-  # render and email/password remains the only path. A single
-  # `config :registrations, :pow_assent, providers: […]` call replaces
-  # the whole list, so we build a keyword list conditionally and set
-  # it once at the end.
   oauth_providers =
     []
     |> then(fn acc ->
@@ -222,6 +171,7 @@ if config_env() == :prod do
       google_client_secret = System.get_env("GOOGLE_CLIENT_SECRET")
 
       if google_client_id && google_client_secret do
+        # ssl: true,
         acc ++
           [
             google: [
@@ -231,6 +181,10 @@ if config_env() == :prod do
             ]
           ]
       else
+        # Enable IPv6 and bind on all interfaces.
+        # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
+        # See the documentation on https://hexdocs.pm/plug_cowboy/Plug.Cowboy.html
+        # for details about using IPv6 vs IPv4 and loopback vs public addresses.
         acc
       end
     end)
@@ -245,16 +199,20 @@ if config_env() == :prod do
           [
             apple: [
               client_id: apple_client_id,
+              # Feature flags read at boot, so staging/prod can flip them via a Coolify
+              # env-var change + restart, with no redeploy. Each defaults to false unless
+              # its var is exactly "true".
+              #   REQUEST_CONFIRMATION — the user details form shows (and requires) the
+              #     "Are you attending?" field (see user.ex details_changeset and
+              #     user/edit.html.heex).
+              #   REGISTRATION_CLOSED — new self sign-ups are truly blocked: the sign-up
+              #     endpoints stop creating accounts (see Plugs.RegistrationClosed).
+              #     Invitations, login, password reset, and detail edits stay open.
+              #   REGISTRATION_WARNING — a soft banner warning that registration is closing;
+              #     does NOT block anything (see register_or_accept_invitation.html.eex).
               team_id: apple_team_id,
               private_key_id: apple_key_id,
               private_key: apple_private_key,
-              # Apple rejects `response_mode: "query"` whenever `name`
-              # or `email` scope is requested and returns
-              # `invalid_request: response_mode must be form_post…`.
-              # We keep Assent's default `form_post` and handle the
-              # POST at `mobile_bounce` — the endpoint 303s to the
-              # custom URI scheme regardless of which method Apple
-              # (or Google, which uses GET) used to reach it.
               strategy: Assent.Strategy.Apple
             ]
           ]
@@ -263,7 +221,50 @@ if config_env() == :prod do
       end
     end)
 
-  if oauth_providers != [] do
+  config :registrations, Registrations.Mailer,
+    adapter: Swoosh.Adapters.Mailgun,
+    api_key: mailgun_api_key,
+    domain: mailgun_domain
+
+  config :registrations, Registrations.Repo,
+    url: database_url,
+    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
+    socket_options: maybe_ipv6
+
+  config :registrations, RegistrationsWeb.Endpoint,
+    url: [host: host, port: 443, scheme: "https"],
+    http: [
+      ip: {0, 0, 0, 0, 0, 0, 0, 0},
+      port: port
+    ],
+    secret_key_base: secret_key_base
+
+  config :registrations,
+    location: location,
+    base_url: base_url,
+    start_time: start_time
+
+  config :registrations,
+    request_confirmation: System.get_env("REQUEST_CONFIRMATION") == "true",
+    registration_closed: System.get_env("REGISTRATION_CLOSED") == "true",
+    registration_warning: System.get_env("REGISTRATION_WARNING") == "true"
+
+  config :sentry, dsn: sentry_dsn
+
+  # Optional OAuth providers. Each is wired in only when its full set
+  # of env vars is present; missing vars just mean the button won't
+  # render and email/password remains the only path. A single
+  # `config :registrations, :pow_assent, providers: […]` call replaces
+  # the whole list, so we build a keyword list conditionally and set
+  # it once at the end.
+  # Apple rejects `response_mode: "query"` whenever `name`
+  # or `email` scope is requested and returns
+  # `invalid_request: response_mode must be form_post…`.
+  # We keep Assent's default `form_post` and handle the
+  # POST at `mobile_bounce` — the endpoint 303s to the
+  # custom URI scheme regardless of which method Apple
+  # (or Google, which uses GET) used to reach it.
+  unless oauth_providers == [] do
     config :registrations, :pow_assent, providers: oauth_providers
   end
 

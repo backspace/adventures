@@ -23,15 +23,17 @@ defmodule RegistrationsWeb.Landgrab.OrganiserMessageController do
       creator_id: user.id
     }
 
-    with {:ok, message} <- Landgrab.create_organiser_message(attrs) do
-      if params["send"] == true do
-        {:ok, sent, team_count} = Landgrab.send_organiser_message(message)
-        conn |> put_status(:created) |> json(sent |> render_message() |> Map.put(:team_count, team_count))
-      else
-        conn |> put_status(:created) |> json(render_message(message))
-      end
-    else
-      {:error, changeset} -> render_changeset_error(conn, changeset)
+    case Landgrab.create_organiser_message(attrs) do
+      {:ok, message} ->
+        if params["send"] == true do
+          {:ok, sent, team_count} = Landgrab.send_organiser_message(message)
+          conn |> put_status(:created) |> json(sent |> render_message() |> Map.put(:team_count, team_count))
+        else
+          conn |> put_status(:created) |> json(render_message(message))
+        end
+
+      {:error, changeset} ->
+        render_changeset_error(conn, changeset)
     end
   end
 

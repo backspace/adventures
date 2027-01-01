@@ -69,9 +69,7 @@ defmodule Registrations.Repo.Migrations.AddTestSessions do
     # unique indexes: one for real captures, one per-test-session. This is
     # the structural defense: a real game and any number of test sessions
     # can each independently capture the same puzzlet, but only once each.
-    drop_if_exists(
-      index(:captures, [:puzzlet_id], unique: true, prefix: "poles")
-    )
+    drop_if_exists(index(:captures, [:puzzlet_id], unique: true, prefix: "poles"))
 
     create(
       index(:captures, [:puzzlet_id],

@@ -58,7 +58,8 @@ defmodule RegistrationsWeb.Team do
   end
 
   defp generate_join_code do
-    Enum.map(1..@code_length, fn _ -> Enum.random(@code_alphabet) end)
+    1..@code_length
+    |> Enum.map(fn _ -> Enum.random(@code_alphabet) end)
     |> List.to_string()
   end
 end

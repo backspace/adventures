@@ -69,7 +69,9 @@ defmodule Registrations.Mailer do
     new()
     |> to(adventure_from())
     |> Swoosh.Email.from(adventure_from())
-    |> subject("[#{phrase("email_title")}] Question from #{attributes["name"]} <#{attributes["email"]}>: #{attributes["subject"]}")
+    |> subject(
+      "[#{phrase("email_title")}] Question from #{attributes["name"]} <#{attributes["email"]}>: #{attributes["subject"]}"
+    )
     |> text_body(attributes["question"] <> host_footer())
     |> deliver()
     |> log_warnings()
@@ -89,7 +91,9 @@ defmodule Registrations.Mailer do
     new()
     |> to(adventure_from())
     |> Swoosh.Email.from(adventure_from())
-    |> subject("[#{phrase("email_title")}] #{user.email} details changed: #{Enum.join(Enum.sort(Map.keys(changes)), ", ")}")
+    |> subject(
+      "[#{phrase("email_title")}] #{user.email} details changed: #{Enum.join(Enum.sort(Map.keys(changes)), ", ")}"
+    )
     |> text_body(inspect(Enum.sort_by(changes, fn {k, _v} -> k end)) <> host_footer())
     |> deliver()
     |> log_warnings()

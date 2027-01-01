@@ -31,7 +31,41 @@ config :registrations,
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.
 import_config "#{Mix.env()}.exs"
+
+config :dart_sass,
+  version: "1.77.8",
+  registrations: [
+    args: ~w(
+      --load-path=node_modules
+      css/clandestine-rendezvous.scss:../priv/static/css/clandestine-rendezvous.css
+      css/clandestine-rendezvous-email.scss:../priv/static/css/clandestine-rendezvous-email.css
+      css/landgrab.scss:../priv/static/css/landgrab.css
+      css/landgrab-email.scss:../priv/static/css/landgrab-email.css
+      css/unmnemonic-devices.scss:../priv/static/css/unmnemonic-devices.css
+      css/unmnemonic-devices-email.scss:../priv/static/css/unmnemonic-devices-email.css
+      css/waydowntown.scss:../priv/static/css/waydowntown.css
+      css/waydowntown-email.scss:../priv/static/css/waydowntown-email.css
+    ),
+    cd: Path.expand("../assets", __DIR__)
+  ]
+
 config :elixir, :time_zone_database, Tzdata.TimeZoneDatabase
+
+config :esbuild,
+  version: "0.21.5",
+  registrations: [
+    args: ~w(
+      js/clandestine-rendezvous.js
+      js/landgrab.js
+      js/unmnemonic-devices.js
+      js/waydowntown.js
+      --bundle
+      --target=es2017
+      --outdir=../priv/static/js
+    ),
+    cd: Path.expand("../assets", __DIR__),
+    env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
+  ]
 
 config :phoenix, :generators,
   # Use Jason for JSON parsing in Phoenix
@@ -39,8 +73,6 @@ config :phoenix, :generators,
   binary_id: false
 
 config :phoenix, :json_library, Jason
-
-config :sentry, dsn: nil
 
 config :registrations, Registrations.Repo, types: Registrations.Waydowntown.PostgresTypes
 
@@ -61,35 +93,4 @@ config :registrations, :pow_assent, user_identities_context: RegistrationsWeb.Po
 # Configure phoenix generators
 config :registrations, ecto_repos: [Registrations.Repo]
 
-config :esbuild,
-  version: "0.21.5",
-  registrations: [
-    args: ~w(
-      js/clandestine-rendezvous.js
-      js/landgrab.js
-      js/unmnemonic-devices.js
-      js/waydowntown.js
-      --bundle
-      --target=es2017
-      --outdir=../priv/static/js
-    ),
-    cd: Path.expand("../assets", __DIR__),
-    env: %{"NODE_PATH" => Path.expand("../deps", __DIR__)}
-  ]
-
-config :dart_sass,
-  version: "1.77.8",
-  registrations: [
-    args: ~w(
-      --load-path=node_modules
-      css/clandestine-rendezvous.scss:../priv/static/css/clandestine-rendezvous.css
-      css/clandestine-rendezvous-email.scss:../priv/static/css/clandestine-rendezvous-email.css
-      css/landgrab.scss:../priv/static/css/landgrab.css
-      css/landgrab-email.scss:../priv/static/css/landgrab-email.css
-      css/unmnemonic-devices.scss:../priv/static/css/unmnemonic-devices.css
-      css/unmnemonic-devices-email.scss:../priv/static/css/unmnemonic-devices-email.css
-      css/waydowntown.scss:../priv/static/css/waydowntown.css
-      css/waydowntown-email.scss:../priv/static/css/waydowntown-email.css
-    ),
-    cd: Path.expand("../assets", __DIR__)
-  ]
+config :sentry, dsn: nil

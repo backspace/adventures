@@ -7,7 +7,8 @@ defmodule RegistrationsWeb.TeamControllerTest do
   """
   use RegistrationsWeb.ConnCase
 
-  alias RegistrationsWeb.{Team, User}
+  alias RegistrationsWeb.Team
+  alias RegistrationsWeb.User
 
   setup %{conn: conn} do
     # The site layout renders adventure-specific copy, so an adventure must be

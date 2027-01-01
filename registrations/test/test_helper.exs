@@ -31,6 +31,7 @@ defmodule Registrations.SwooshHelper do
   use ExUnit.CaseTemplate
 
   alias Swoosh.Adapters.Local.Storage.Memory
+
   require WaitForIt
 
   using do
@@ -62,6 +63,7 @@ defmodule Registrations.SwooshHelper do
 
     quote do
       require WaitForIt
+
       WaitForIt.wait(length(Registrations.SwooshHelper.sent_email()) == unquote(count))
 
       emails = Registrations.SwooshHelper.sent_email()

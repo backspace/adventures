@@ -20,8 +20,8 @@ defmodule RegistrationsWeb.Plugs.RegistrationClosed do
   (it needs a real provider account). Close that separately if a run truly
   needs every account pre-registered.
   """
-  import Plug.Conn
   import Phoenix.Controller, only: [put_flash: 3, redirect: 2, json: 2]
+  import Plug.Conn
 
   def init(opts), do: opts
 

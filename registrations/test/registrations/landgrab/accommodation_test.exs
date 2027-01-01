@@ -50,8 +50,7 @@ defmodule Registrations.Landgrab.AccommodationTest do
   end
 
   describe "accommodate_pole/3 as a liberator" do
-    defp accepted(team),
-      do: team |> Ecto.Changeset.change(liberation_response: "accepted") |> Repo.update!()
+    defp accepted(team), do: team |> Ecto.Changeset.change(liberation_response: "accepted") |> Repo.update!()
 
     test "frees a prohibitive OWNED stake instead of capturing it" do
       %{team: owner, pole: pole} = prohibitive_setup()
@@ -68,7 +67,7 @@ defmodule Registrations.Landgrab.AccommodationTest do
 
       assert Landgrab.current_owner_team_id_for_pole(pole) == owner.id
 
-      liberator = insert(:team) |> accepted()
+      liberator = :team |> insert() |> accepted()
       insert(:user, team_id: liberator.id, accessibility_tags: ["stairs"])
 
       assert {:ok, ^pole} = Landgrab.accommodate_pole(pole, liberator.id, nil)
@@ -79,7 +78,7 @@ defmodule Registrations.Landgrab.AccommodationTest do
 
     test "frees unowned ground too — a liberator can work any stake" do
       %{pole: pole} = prohibitive_setup()
-      liberator = insert(:team) |> accepted()
+      liberator = :team |> insert() |> accepted()
       insert(:user, team_id: liberator.id, accessibility_tags: ["stairs"])
 
       # Never-claimed ground: the accommodation books a "liberate" event rather
@@ -104,7 +103,7 @@ defmodule Registrations.Landgrab.AccommodationTest do
         puzzlet: puzzlet,
         team: solver,
         pole_id: pole.id,
-        inserted_at: DateTime.utc_now() |> DateTime.add(60, :second)
+        inserted_at: DateTime.add(DateTime.utc_now(), 60, :second)
       )
 
       assert Landgrab.current_owner_team_id_for_pole(pole) == solver.id
@@ -120,7 +119,7 @@ defmodule Registrations.Landgrab.AccommodationTest do
         puzzlet: puzzlet,
         team: solver,
         pole_id: pole.id,
-        inserted_at: DateTime.utc_now() |> DateTime.add(-60, :second)
+        inserted_at: DateTime.add(DateTime.utc_now(), -60, :second)
       )
 
       # But now the whole pole is captured, so it's no longer prohibitive...

@@ -50,7 +50,7 @@ defmodule Registrations.Landgrab.LiberationTest do
 
       notes = invites()
       assert length(notes) == 2
-      assert Enum.map(notes, & &1.recipient_team_id) |> Enum.sort() == Enum.sort([t1.id, t2.id])
+      assert notes |> Enum.map(& &1.recipient_team_id) |> Enum.sort() == Enum.sort([t1.id, t2.id])
 
       # The invitation is signed Bedab — the name reveal.
       assert Enum.all?(notes, &(&1.metadata["sender_name"] == "Bedab"))

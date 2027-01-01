@@ -54,7 +54,7 @@ defmodule Registrations.Landgrab.Events do
       for field <- @schedule_fields,
           current = Map.fetch!(event, field),
           current != nil,
-          DateTime.compare(current, now) == :gt,
+          DateTime.after?(current, now),
           into: %{} do
         {field, current |> DateTime.add(seconds, :second) |> DateTime.truncate(:second)}
       end

@@ -47,7 +47,7 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
   test "returns email_required (422) for a new Apple user with no email", %{conn: conn} do
     stub_claims(%{"sub" => "apple-uid-none"})
 
-    body = post_callback(conn, %{"identity_token" => "tok"}) |> json_response(422)
+    body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(422)
     assert body["error"]["code"] == "email_required"
     refute apple_identity("apple-uid-none")
   end
@@ -60,7 +60,7 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
       "email_verified" => "true"
     })
 
-    body = post_callback(conn, %{"identity_token" => "tok"}) |> json_response(200)
+    body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(200)
     assert body["data"]["access_token"]
     assert Repo.get_by(RegistrationsWeb.User, email: "fresh@example.com")
     assert apple_identity("apple-uid-new")
@@ -75,7 +75,7 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
       "email_verified" => "true"
     })
 
-    body = post_callback(conn, %{"identity_token" => "tok"}) |> json_response(200)
+    body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(200)
     assert body["data"]["access_token"]
 
     # The Apple identity is attached to the SAME user — no duplicate account.
@@ -91,7 +91,7 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
     # No email in the token at all — a repeat sign-in.
     stub_claims(%{"sub" => "apple-uid-return"})
 
-    body = post_callback(conn, %{"identity_token" => "tok"}) |> json_response(200)
+    body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(200)
     assert body["data"]["access_token"]
   end
 
@@ -103,7 +103,8 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
     stub_claims(%{"sub" => "apple-uid-attacker"})
 
     body =
-      post_callback(conn, %{
+      conn
+      |> post_callback(%{
         "identity_token" => "tok",
         "user" => %{"email" => "victim@example.com"}
       })

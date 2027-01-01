@@ -121,7 +121,7 @@ defmodule RegistrationsWeb.Landgrab.ValidationControllerTest do
         |> json_response(200)
 
       assert body["status"] == "submitted"
-      fields = Enum.map(body["comments"], & &1["field"]) |> Enum.sort()
+      fields = body["comments"] |> Enum.map(& &1["field"]) |> Enum.sort()
       assert fields == ["label", "location"]
     end
 
@@ -150,8 +150,10 @@ defmodule RegistrationsWeb.Landgrab.ValidationControllerTest do
          %{conn: conn, validator: validator, author: author, supervisor: supervisor} do
       pole = insert(:pole, creator: author, status: :draft)
       {:ok, v} = Validations.assign_pole_validation(pole.id, validator.id, supervisor.id)
+
       {:ok, submitted} =
         Validations.submit_pole_validation(v, validator.id, %{"suggestions" => []})
+
       {:ok, _} = Validations.accept_pole_validation(submitted)
 
       body =
@@ -215,8 +217,10 @@ defmodule RegistrationsWeb.Landgrab.ValidationControllerTest do
       # Clean endorse.
       endorsed =
         conn
-        |> post("/landgrab/validation/puzzlet-validations/#{v.id}/submit",
-          %{"suggestions" => []})
+        |> post(
+          "/landgrab/validation/puzzlet-validations/#{v.id}/submit",
+          %{"suggestions" => []}
+        )
         |> json_response(200)
 
       assert endorsed["status"] == "submitted"
@@ -237,7 +241,7 @@ defmodule RegistrationsWeb.Landgrab.ValidationControllerTest do
         |> json_response(200)
 
       assert body["status"] == "submitted"
-      fields = Enum.map(body["comments"], & &1["field"]) |> Enum.sort()
+      fields = body["comments"] |> Enum.map(& &1["field"]) |> Enum.sort()
       assert fields == ["accessibility_tags", "difficulty"]
 
       # Supervisor accepting the difficulty suggestion applies it.

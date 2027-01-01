@@ -1,11 +1,11 @@
 defmodule RegistrationsWeb.Landgrab.OrganiserMessagesTest do
   use RegistrationsWeb.ConnCase
 
+  import Ecto.Query
+
   alias Registrations.Accounts
   alias Registrations.Landgrab.Notification
   alias Registrations.Repo
-
-  import Ecto.Query
 
   defp authed_conn(%{conn: conn}, %{} = user) do
     auth_conn =
@@ -69,7 +69,7 @@ defmodule RegistrationsWeb.Landgrab.OrganiserMessagesTest do
 
       notifications = Repo.all(from(n in Notification, where: n.type == "message"))
       assert length(notifications) == 2
-      assert Enum.map(notifications, & &1.recipient_team_id) |> Enum.sort() == Enum.map(teams, & &1.id) |> Enum.sort()
+      assert notifications |> Enum.map(& &1.recipient_team_id) |> Enum.sort() == teams |> Enum.map(& &1.id) |> Enum.sort()
       assert Enum.all?(notifications, &(&1.metadata["sender_name"] == "Sabuk"))
       assert Enum.all?(notifications, &(&1.body == "Session extended."))
     end
