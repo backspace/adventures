@@ -103,7 +103,21 @@ defmodule RegistrationsWeb.User do
     model
     |> cast(params, required_fields ++ @optional_fields)
     |> validate_required(required_fields)
+    |> normalize_team_emails()
     |> clean_accessibility_tags()
+  end
+
+  # The web form submits a comma-separated list; store it space-separated
+  # like every other client does.
+  defp normalize_team_emails(changeset) do
+    case get_change(changeset, :team_emails) do
+      nil ->
+        changeset
+
+      team_emails ->
+        normalized = team_emails |> RegistrationsWeb.TeamFinder.split_emails() |> Enum.join(" ")
+        put_change(changeset, :team_emails, normalized)
+    end
   end
 
   # The chip form submits a hidden `""` sentinel alongside checked

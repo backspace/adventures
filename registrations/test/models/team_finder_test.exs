@@ -84,5 +84,7 @@ defmodule RegistrationsWeb.TeamFinderTest do
     email_list = "A C"
 
     assert TeamFinder.users_from_email_list(email_list, users) == [user_a, user_c]
+    assert TeamFinder.users_from_email_list("A, C", users) == [user_a, user_c]
+    assert TeamFinder.users_from_email_list("A,C B", users) == [user_a, user_c, user_b]
   end
 end

@@ -59,8 +59,24 @@ defmodule Registrations.Pages.Details do
     map_rows_with_wait(session, "[data-test-proposees]", opts, &email_and_text_row/1)
   end
 
+  # Fills one teammate field per address, adding fields as needed.
   def fill_team_emails(session, team_emails) do
-    Browser.fill_in(session, Query.css("#user_team_emails"), with: team_emails)
+    team_emails
+    |> String.split()
+    |> Enum.with_index()
+    |> Enum.each(fn {email, index} ->
+      if index > 0, do: Browser.click(session, Query.button("Add another email"))
+
+      Browser.fill_in(session, Query.css("[data-test-team-email]", at: index, minimum: index + 1), with: email)
+    end)
+
+    session
+  end
+
+  def team_email_fields(session) do
+    session
+    |> Browser.all(Query.css("[data-test-team-email]"))
+    |> Enum.map(&Element.value/1)
   end
 
   def fill_proposed_team_name(session, proposed_team_name) do
@@ -86,7 +102,7 @@ defmodule Registrations.Pages.Details do
 
   def team_emails(session) do
     session
-    |> Browser.find(Query.css("[name='user[team_emails]']"))
+    |> Browser.find(Query.css("[name='user[team_emails]']", visible: false))
     |> Element.attr("value")
   end
 

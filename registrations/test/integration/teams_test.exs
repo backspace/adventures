@@ -63,6 +63,10 @@ defmodule Registrations.Integration.Teams do
     Details.comments().fill(session, "Some comments")
     Details.source().fill(session, "A source")
 
+    # "nooo" isn't an email address, so skip the browser's validation to
+    # reach the server-side check.
+    execute_script(session, "document.getElementById('user_team_emails').form.noValidate = true;")
+
     Details.submit(session)
 
     Nav.assert_info_text(session, "Your details were saved")
@@ -145,6 +149,7 @@ defmodule Registrations.Integration.Teams do
            )
 
     sadik.add.()
+    execute_script(session, "document.getElementById('user_team_emails').form.noValidate = true;")
     Details.submit(session)
 
     assert length(Details.mutuals(session, count: 3)) == 3
@@ -171,7 +176,8 @@ defmodule Registrations.Integration.Teams do
 
     Details.add_to_team_emails(session)
 
-    assert Details.team_emails(session) == " shevek@example.com"
+    assert Details.team_emails(session) == "shevek@example.com"
+    assert Details.team_email_fields(session) == ["shevek@example.com"]
   end
 
   test "the table is hidden when empty", %{session: session} do
@@ -301,6 +307,7 @@ defmodule Registrations.Integration.UnmnemonicDevices.Teams do
 
     Details.add_to_team_emails(session)
 
-    assert Details.team_emails(session) == " shevek@example.com"
+    assert Details.team_emails(session) == "shevek@example.com"
+    assert Details.team_email_fields(session) == ["shevek@example.com"]
   end
 end

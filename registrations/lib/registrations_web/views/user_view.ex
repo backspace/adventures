@@ -45,6 +45,14 @@ defmodule RegistrationsWeb.UserView do
     risk_aversion_integer_to_string() |> Map.to_list() |> Map.new(fn {key, value} -> {value, key} end)
   end
 
+  # Email inputs that take several addresses separate them with commas.
+  def team_emails_for_input(form) do
+    form
+    |> Phoenix.HTML.Form.input_value(:team_emails)
+    |> RegistrationsWeb.TeamFinder.split_emails()
+    |> Enum.join(", ")
+  end
+
   def is_empty?(user) do
     String.trim(user.team_emails || "") == "" &&
       !Enum.member?([1, 2, 3], user.risk_aversion) &&

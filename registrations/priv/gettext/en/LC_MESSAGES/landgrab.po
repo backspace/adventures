@@ -14,7 +14,7 @@ msgid "team_emails_label"
 msgstr "Teammate emails"
 
 msgid "team_emails_help"
-msgstr "Enter teammate email addresses, space-separated"
+msgstr "Enter your teammates’ email addresses"
 
 msgid "team_name_help"
 msgstr "How other teams will identify you"

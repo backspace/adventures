@@ -14,7 +14,7 @@ msgid "team_emails_label"
 msgstr "Partner emails"
 
 msgid "team_emails_help"
-msgstr "To journey with friends, enter their email addresses here separated by spaces. A maximum of three people per group is recommended."
+msgstr "To journey with friends, enter their email addresses here. A maximum of three people per group is recommended."
 
 msgid "team_name_help"
 msgstr " "

@@ -1,8 +1,14 @@
 defmodule RegistrationsWeb.TeamFinder do
   @moduledoc false
+
+  # Team emails are stored space-separated, but the web form submits them
+  # comma-separated, so accept either.
+  def split_emails(nil), do: []
+  def split_emails(email_list), do: String.split(email_list, ~r/[\s,]+/, trim: true)
+
   def users_from_email_list(email_list, users) do
     email_list
-    |> String.split()
+    |> split_emails()
     |> Enum.reduce([], fn email, acc ->
       user = Enum.find(users, fn user -> user.email == email end)
       acc ++ if user, do: [user], else: []
@@ -33,7 +39,7 @@ defmodule RegistrationsWeb.TeamFinder do
         merged
       end)
 
-    emails = String.split(current_user.team_emails || "")
+    emails = split_emails(current_user.team_emails)
 
     invalids =
       Enum.reject(emails, fn string ->

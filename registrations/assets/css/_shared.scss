@@ -85,3 +85,10 @@ td.accessibility-tags {
   line-height: 1.3;
   white-space: nowrap;
 }
+
+// The "Add another email" button that assets/js/team-emails.js puts after
+// the teammate fields. Foundation's `.help-text` pulls itself up to sit
+// under an input, so give the button the margin an input would have.
+.team-emails + .button {
+  margin-bottom: 1rem;
+}
