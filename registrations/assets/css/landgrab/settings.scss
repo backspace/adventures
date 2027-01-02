@@ -14,8 +14,41 @@ $callout-background-fade: 10%;
 
 $highlight: #111;
 
-$form-label-color: black;
-$helptext-color: black;
+$landgrab-bone:    #ece4d3;
+$landgrab-blood:   #b6231e;
+$landgrab-river:   #2d6a9f;
+$landgrab-grey:    #6a6a6a;
+$landgrab-green:   #5ec96b;
+$landgrab-purple:  #a25fd6;
+
+// The content panels are dark so the whole site reads as dark with light
+// text, like the hero. Safari's Adaptive Dark Mode repaints pages it judges
+// to be light, and the old bone panels filled a phone screen.
+$landgrab-charcoal: #1d1d1b;
+$landgrab-raised:   #34332f;
+$landgrab-field:    #121211;
+$landgrab-edge:     #55534d;
+$landgrab-sky:      #79acdd;
+$landgrab-dust:     #b3ab9a;
+
+$form-label-color: $landgrab-sky;
+$helptext-color: $landgrab-dust;
 $helptext-font-style: normal;
-$input-color: $highlight;
+$input-color: $landgrab-bone;
+$input-placeholder-color: #8a8478;
+$input-background: $landgrab-field;
+$input-background-focus: $landgrab-field;
+$input-background-disabled: $landgrab-raised;
+$input-border: 1px solid $landgrab-edge;
+$input-border-focus: 1px solid $landgrab-sky;
+$input-shadow: none;
+$input-shadow-focus: 0 0 5px rgba($landgrab-sky, 0.5);
+$select-background: $landgrab-field;
+$select-triangle-color: $landgrab-dust;
+$fieldset-border: 1px solid $landgrab-edge;
+$topbar-background: $landgrab-charcoal;
+$dropdownmenu-submenu-background: $landgrab-charcoal;
+$table-background: $landgrab-charcoal;
+$table-head-font-color: $landgrab-bone;
+$table-foot-font-color: $landgrab-bone;
 $button-color: $highlight;

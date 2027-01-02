@@ -9,12 +9,11 @@
 @include foundation-everything;
 @include foundation-flex-grid;
 
-$landgrab-bone:    #ece4d3;
-$landgrab-blood:   #b6231e;
-$landgrab-river:   #2d6a9f;
-$landgrab-grey:    #6a6a6a;
-$landgrab-green:   #5ec96b;
-$landgrab-purple:  #a25fd6;
+// Tells browsers the page is dark, so native controls and scrollbars are
+// dark too. `html`, not `:root`: this sheet is also inlined into emails.
+html {
+  color-scheme: dark;
+}
 
 body {
   background: $black;
@@ -50,6 +49,12 @@ body {
 
 .alert-info.success, .alert-danger.alert {
   color: black;
+}
+
+// Admin tables sit outside the cards, where the page's grey text is too
+// faint on their charcoal rows.
+table {
+  color: $landgrab-bone;
 }
 
 // ─── LANDGRAB placeholder ────────────────────────────────────────────
@@ -367,19 +372,19 @@ body.landgrab-h2-dragging * {
 
 
 .row.card {
-  background-color: $landgrab-bone;
-  border-color: $landgrab-bone;
-  color: $landgrab-river;
+  background-color: $landgrab-charcoal;
+  border-color: $landgrab-charcoal;
+  color: $landgrab-bone;
 
   h2 {
-    color: $landgrab-river;
+    color: $landgrab-sky;
   }
   a  { color: $landgrab-green; }
-  label { color: $landgrab-river; }
+  label { color: $landgrab-sky; }
 
   &.highlight {
-    background-color: $landgrab-grey;
-    border-color: $landgrab-grey;
+    background-color: $landgrab-raised;
+    border-color: $landgrab-raised;
     color: $landgrab-bone;
 
     h2 {
@@ -426,7 +431,7 @@ body.landgrab-h2-dragging * {
   .tag-chip__explanation {
     grid-column: 2;
     grid-row: 2;
-    color: black;
+    color: $landgrab-dust;
     font-size: 0.9rem;
     line-height: 1.35;
   }
@@ -434,16 +439,16 @@ body.landgrab-h2-dragging * {
 
 // ─── Pole authoring (/author/poles) ──────────────────────────────────
 //
-// Phone-first pages inside the bone `.row.card`. Colours are chosen for
-// contrast on bone: the card's default green links and Foundation's blue
-// buttons and grey help text are too faint here, so these pages use
-// river, blood and a dark grey instead.
-$author-ink: #4a4a4a;
-$author-validated: #1f6b2a;
+// Phone-first pages inside the charcoal `.row.card`. River buttons keep
+// white text; river and blood text are too dark on charcoal, so these
+// pages use the lighter sky and a lightened blood instead.
+$author-ink: $landgrab-dust;
+$author-validated: $landgrab-green;
+$author-alert: #e5635d;
 
 .row.card.author-poles {
   a:not(.button) {
-    color: $landgrab-river;
+    color: $landgrab-sky;
     text-decoration: underline;
   }
 
@@ -453,8 +458,8 @@ $author-validated: #1f6b2a;
 
     &.hollow {
       background-color: transparent;
-      border-color: $landgrab-river;
-      color: $landgrab-river;
+      border-color: $landgrab-sky;
+      color: $landgrab-sky;
     }
 
     // These colours outrank Foundation's hover rules, so restate them.
@@ -465,14 +470,14 @@ $author-validated: #1f6b2a;
       }
 
       &.hollow:hover:not(:disabled):not([aria-disabled="true"]) {
-        background-color: rgba($landgrab-river, 0.1);
-        border-color: darken($landgrab-river, 10%);
-        color: darken($landgrab-river, 10%);
+        background-color: rgba($landgrab-sky, 0.1);
+        border-color: lighten($landgrab-sky, 10%);
+        color: lighten($landgrab-sky, 10%);
       }
     }
 
     &:focus-visible {
-      outline: 2px solid black;
+      outline: 2px solid $landgrab-bone;
       outline-offset: 2px;
     }
 
@@ -483,7 +488,7 @@ $author-validated: #1f6b2a;
   }
 
   h3 {
-    color: $landgrab-river;
+    color: $landgrab-sky;
     font-size: 1.15rem;
     margin: 0;
     overflow-wrap: break-word;
@@ -495,12 +500,12 @@ $author-validated: #1f6b2a;
   }
 
   .form-error {
-    color: $landgrab-blood;
+    color: $author-alert;
     font-weight: 600;
   }
 
   fieldset legend {
-    color: $landgrab-river;
+    color: $landgrab-sky;
     font-weight: 600;
   }
 
@@ -512,7 +517,7 @@ $author-validated: #1f6b2a;
 // The photo input is hidden visually; its label is the button, so show the
 // input's keyboard focus on the label.
 .author-pole-photo-field input:focus-visible + .author-pole-photo-picker {
-  outline: 2px solid black;
+  outline: 2px solid $landgrab-bone;
   outline-offset: 2px;
 }
 
@@ -545,7 +550,7 @@ $author-validated: #1f6b2a;
   column-gap: 0.75rem;
   align-items: start;
   padding: 0.75rem 0;
-  border-top: 1px solid rgba($landgrab-river, 0.25);
+  border-top: 1px solid rgba($landgrab-sky, 0.25);
 
   p {
     margin-bottom: 0.25rem;
@@ -562,7 +567,7 @@ $author-validated: #1f6b2a;
 
 img.author-poles__thumb,
 .author-pole-photos img {
-  outline: 1px solid rgba(black, 0.1);
+  outline: 1px solid rgba(white, 0.1);
   outline-offset: -1px;
 }
 
@@ -592,9 +597,9 @@ img.author-poles__thumb,
   font-size: 0.8rem;
   color: $author-ink;
 
-  &--in_review { color: $landgrab-river; }
+  &--in_review { color: $landgrab-sky; }
   &--validated { color: $author-validated; }
-  &--retired   { color: $landgrab-blood; }
+  &--retired   { color: $author-alert; }
 }
 
 .author-poles__edit.button {
@@ -619,7 +624,7 @@ img.author-poles__thumb,
   height: 14rem;
   margin-bottom: 0.5rem;
   border-radius: 4px;
-  border: 1px solid rgba($landgrab-river, 0.25);
+  border: 1px solid rgba($landgrab-sky, 0.25);
   font: inherit;
 }
 
@@ -628,7 +633,7 @@ img.author-poles__thumb,
   margin-bottom: 0.5rem;
 
   &.is-error {
-    color: $landgrab-blood;
+    color: $author-alert;
     font-weight: 600;
   }
 }
@@ -686,7 +691,7 @@ img.author-poles__thumb,
   }
 
   &.is-error {
-    color: $landgrab-blood;
+    color: $author-alert;
     font-weight: 600;
   }
 }
