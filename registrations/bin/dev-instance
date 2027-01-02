@@ -144,7 +144,6 @@ case "${1:-start}" in
     : "${ADVENTURE:?Set ADVENTURE, as for mix phx.server}"
     load_slot
 
-    main_worktree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
     secret="config/dev.secret.exs"
     if [ ! -e "$secret" ] && [ ! -L "$secret" ]; then
       if [ -f "$shared_secret" ]; then
@@ -155,14 +154,8 @@ case "${1:-start}" in
       fi
     fi
 
-    # Reuse the main checkout's esbuild and Sass downloads; fetching them
-    # from GitHub can fail on Erlang's certificate checks.
-    mkdir -p _build
-    for tool in "$main_worktree"/registrations/_build/{esbuild,dart,sass}*; do
-      if [ -e "$tool" ] && [ ! -e "_build/$(basename "$tool")" ]; then cp -R "$tool" _build/; fi
-    done
-
     [ -d deps ] || mix deps.get
+    mix assets.setup
     [ -d assets/node_modules ] || (cd assets && pnpm install --frozen-lockfile)
 
     db_exists || clone_db
