@@ -251,6 +251,9 @@ body.landgrab-h2-dragging * {
 }
 
 .landgrab-wordmark-text {
+  // Flex drops the whitespace `mix format` puts between the letter
+  // slots; in inline layout each of those gaps renders as a space.
+  display: flex;
   font-family: 'Anton', 'Helvetica Neue', sans-serif;
   font-weight: 400;
   font-size: clamp(3rem, 13vw, 9rem);
