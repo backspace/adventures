@@ -56,7 +56,12 @@ defmodule Registrations.Integration.AuthorPoles do
     |> assert_has(Query.css("[data-pole-map] .leaflet-marker-icon"))
     |> assert_has(Query.css("[data-pole-map] .leaflet-control-attribution", text: "© CARTO"))
     |> attach_file(Query.file_field("Add photos"), path: photo_path())
-    |> assert_has(Query.css("[data-photos-chosen]", text: "1 photo chosen"))
+    |> assert_has(Query.css("[data-photo-previews] img"))
+    |> click(Query.button("Remove"))
+    |> assert_has(Query.css("[data-photos-chosen]", text: "Photo removed."))
+    |> refute_has(Query.css("[data-photo-previews] img"))
+    |> attach_file(Query.file_field("Add photos"), path: photo_path())
+    |> assert_has(Query.css("[data-photos-chosen]", text: "1 new photo, not saved yet."))
     |> fill_in(Query.text_field("Label"), with: "Bus shelter")
     |> click(Query.checkbox("Stairs"))
     |> click(Query.button("Submit pole"))
@@ -69,6 +74,7 @@ defmodule Registrations.Integration.AuthorPoles do
     assert pole.creator_id == author.id
     assert {pole.latitude, pole.longitude, pole.accuracy_m} == {49.8951, -97.1384, 7.6}
     assert pole.accessibility_tags == ["stairs"]
+    assert [_one_photo] = Registrations.Landgrab.list_pole_attachment_ids(pole.id)
 
     session
     |> click(Query.link("Edit Bus shelter"))

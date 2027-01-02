@@ -131,6 +131,8 @@
     <%= label(f, :photos, if(@photo_ids == [], do: "Add photos", else: "Add more photos"),
       class: "button hollow expanded author-pole-photo-picker"
     ) %>
+    <%!-- Photos picked but not yet uploaded, previewed by author-pole.js. --%>
+    <ul class="author-pole-photos" data-photo-previews hidden></ul>
     <p class="help-text" id="photos-help">
       A photo helps validators find the pole. Show the pole and what’s around it.
     </p>

@@ -78,13 +78,61 @@
     );
   });
 
-  // The native "2 files" text is hidden with the input, so say what's chosen.
+  // Preview the photos picked but not yet uploaded, each with a Remove
+  // button. Picking again replaces the input's files, so keep every pick
+  // here and write the whole list back to the input with a DataTransfer.
   const photoInput = form.querySelector('[data-photo-input]');
   const photosChosen = form.querySelector('[data-photos-chosen]');
+  const previews = form.querySelector('[data-photo-previews]');
+  let chosen = [];
+
+  function syncInput() {
+    try {
+      const transfer = new DataTransfer();
+      chosen.forEach((file) => transfer.items.add(file));
+      photoInput.files = transfer.files;
+      return true;
+    } catch (_error) {
+      // Older browsers can't set files; previews then follow the last pick.
+      return false;
+    }
+  }
+
+  function renderPreviews(announcement) {
+    previews.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
+    previews.replaceChildren(
+      ...chosen.map((file, i) => {
+        const item = document.createElement('li');
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = `New photo ${i + 1}, not saved yet`;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'button hollow small author-pole-photos__remove';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove new photo ${i + 1}`);
+        remove.addEventListener('click', () => {
+          chosen.splice(i, 1);
+          syncInput();
+          renderPreviews('Photo removed.');
+          (previews.querySelector('button') || photoInput).focus();
+        });
+        item.append(img, remove);
+        return item;
+      }),
+    );
+    previews.hidden = chosen.length === 0;
+    const count = chosen.length;
+    const summary =
+      count === 0 ? '' : `${count} new ${count === 1 ? 'photo' : 'photos'}, not saved yet.`;
+    photosChosen.textContent = [announcement, summary].filter(Boolean).join(' ');
+  }
+
   photoInput.addEventListener('change', () => {
-    const count = photoInput.files.length;
-    photosChosen.textContent =
-      count === 0 ? '' : `${count} ${count === 1 ? 'photo' : 'photos'} chosen`;
+    const picked = Array.from(photoInput.files);
+    chosen = chosen.concat(picked);
+    if (!syncInput()) chosen = picked;
+    renderPreviews();
   });
 
   form.addEventListener('submit', (event) => {

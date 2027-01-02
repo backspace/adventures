@@ -709,6 +709,11 @@ img.author-poles__thumb,
   }
 }
 
+// .author-pole-photos is display: flex, which outranks [hidden].
+.author-pole-photos[hidden] {
+  display: none;
+}
+
 .author-pole-photos__remove.button {
   min-height: 2.75rem;
   margin: 0.25rem 0 0;
