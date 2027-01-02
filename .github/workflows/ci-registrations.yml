@@ -7,6 +7,7 @@ on:
     paths:
       - "registrations/**"
       - ".github/workflows/ci-registrations.yml"
+      - "mise.toml"
 
 jobs:
   mix-test:
@@ -24,7 +25,7 @@ jobs:
       - name: Sets up an Erlang/OTP environment
         uses: erlef/setup-beam@v1
         with:
-          version-file: .tool-versions
+          version-file: mise.toml
           version-type: strict
       - name: Retrieve cached dependencies
         uses: actions/cache@v4
@@ -91,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
         with:
-          version-file: .tool-versions
+          version-file: mise.toml
           version-type: strict
       - uses: actions/cache@v4
         with:
