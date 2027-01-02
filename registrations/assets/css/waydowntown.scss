@@ -70,3 +70,13 @@ table, thead {
 .alert-info.success, .alert-danger.alert {
   color: black;
 }
+
+// Foundation gives its grey secondary buttons near-black text, 4.4:1, and
+// keeps it on the darker hover; white text is at least 4.5:1.
+.team-emails .button.secondary {
+  &,
+  &:hover,
+  &:focus {
+    color: white;
+  }
+}
