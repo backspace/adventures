@@ -1,56 +1,70 @@
 defmodule RegistrationsWeb.Plugs.RegistrationClosed do
   @moduledoc """
-  Hard-closes new self-service registration when `:registration_closed` is set —
-  the sign-up (and pre-registration question) endpoints stop responding. Blocks:
+  Hard-closes new self-service registration and the public contact forms, per
+  `Registrations.SiteSettings` (the admin page at /site-settings).
+
+  When registration is closed, blocks:
 
     * `GET  /registration/new`    — the web sign-up form
     * `POST /registration`        — the web sign-up submit
     * `POST /powapi/registration` — the app sign-up
-    * `POST /questions`           — the pre-registration "ask a question" form
+
+  OAuth sign-ups are refused separately, in
+  `RegistrationsWeb.PowAssent.UserIdentities.create_user/3`.
+
+  When questions are closed, blocks:
+
+    * `POST /questions` — the "ask a question" form
+    * `POST /waitlist`  — the placeholder page's waitlist form
 
   Everything else stays open: invitations (the pre-scheduled path), login,
-  password reset, and detail edits (`GET/PATCH /registration/edit`). No-op when
-  the flag is off.
+  password reset, and detail edits (`GET/PATCH /registration/edit`).
 
-  This is the *real* close. `:registration_warning` is a separate, softer flag
+  Matches on `path_info`, which the router also routes on, so variants such as
+  a trailing slash can't route past the check. Only blocked paths read the
+  settings, so other requests cost nothing.
+
+  This is the *real* close. `registration_late` is a separate, softer switch
   that only shows a banner (see register_or_accept_invitation.html.eex) without
   blocking anything.
-
-  Not covered: OAuth new-user creation via PowAssent — a negligible spam vector
-  (it needs a real provider account). Close that separately if a run truly
-  needs every account pre-registered.
   """
   import Phoenix.Controller, only: [put_flash: 3, redirect: 2, json: 2]
   import Plug.Conn
 
+  alias Registrations.SiteSettings
+
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    # `== true` (not a bare get_env, which can be nil): the plug runs on every
-    # browser request, and a strict `and` on a nil would crash them all.
-    if Application.get_env(:registrations, :registration_closed) == true and blocked_path?(conn) do
-      block(conn)
-    else
-      conn
+    case blocked_by(conn) do
+      :registration ->
+        if SiteSettings.current().registration_closed, do: block(conn, "Registration is closed."), else: conn
+
+      :questions ->
+        if SiteSettings.current().questions_closed, do: block(conn, "Questions are closed."), else: conn
+
+      nil ->
+        conn
     end
   end
 
-  defp blocked_path?(%Plug.Conn{method: "GET", request_path: "/registration/new"}), do: true
-  defp blocked_path?(%Plug.Conn{method: "POST", request_path: "/registration"}), do: true
-  defp blocked_path?(%Plug.Conn{method: "POST", request_path: "/powapi/registration"}), do: true
-  defp blocked_path?(%Plug.Conn{method: "POST", request_path: "/questions"}), do: true
-  defp blocked_path?(_conn), do: false
+  defp blocked_by(%Plug.Conn{method: "GET", path_info: ["registration", "new"]}), do: :registration
+  defp blocked_by(%Plug.Conn{method: "POST", path_info: ["registration"]}), do: :registration
+  defp blocked_by(%Plug.Conn{method: "POST", path_info: ["powapi", "registration"]}), do: :registration
+  defp blocked_by(%Plug.Conn{method: "POST", path_info: ["questions"]}), do: :questions
+  defp blocked_by(%Plug.Conn{method: "POST", path_info: ["waitlist"]}), do: :questions
+  defp blocked_by(_conn), do: nil
 
-  defp block(%Plug.Conn{request_path: "/powapi/registration"} = conn) do
+  defp block(%Plug.Conn{path_info: ["powapi" | _]} = conn, message) do
     conn
     |> put_status(:forbidden)
-    |> json(%{error: %{code: "registration_closed", message: "Registration is closed."}})
+    |> json(%{error: %{code: "registration_closed", message: message}})
     |> halt()
   end
 
-  defp block(conn) do
+  defp block(conn, message) do
     conn
-    |> put_flash(:error, "Registration is closed.")
+    |> put_flash(:error, message)
     |> redirect(to: "/")
     |> halt()
   end

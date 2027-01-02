@@ -20,11 +20,7 @@ defmodule Registrations.Integration.LandgrabDetails do
     # Confirmation on → `attending` is required, so a submit that leaves it
     # blank fails the changeset and re-renders the form. This is exactly the
     # dev-server setup where the bug bit.
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :request_confirmation,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{request_confirmation: true})
 
     insert(:user, email: "takver@example.com")
 

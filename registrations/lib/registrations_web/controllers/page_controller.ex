@@ -4,9 +4,10 @@ defmodule RegistrationsWeb.PageController do
   require Logger
 
   def index(conn, _params) do
+    settings = Registrations.SiteSettings.current()
+
     placeholder =
-      case {conn.query_params["placeholder"], Application.get_env(:registrations, :placeholder, false),
-            RegistrationsWeb.Session.logged_in?(conn)} do
+      case {conn.query_params["placeholder"], settings.placeholder, RegistrationsWeb.Session.logged_in?(conn)} do
         {"true", _, _} ->
           true
 
@@ -23,9 +24,11 @@ defmodule RegistrationsWeb.PageController do
           false
       end
 
+    questions_closed = settings.questions_closed
+
     # The waitlist form only makes sense while the placeholder is showing,
-    # so we derive `hide_waitlist` as the inverse — no separate config.
-    hide_waitlist = !placeholder
+    # and it is a contact form, so closing questions hides it too.
+    hide_waitlist = !placeholder or questions_closed
 
     adventure_name = Application.get_env(:registrations, :adventure)
 
@@ -42,6 +45,7 @@ defmodule RegistrationsWeb.PageController do
     render(conn, "#{adventure_name}.html",
       placeholder: placeholder,
       hide_waitlist: hide_waitlist,
+      questions_closed: questions_closed,
       homepage_html: homepage_html
     )
   end

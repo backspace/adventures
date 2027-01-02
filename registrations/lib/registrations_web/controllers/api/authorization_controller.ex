@@ -52,6 +52,9 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
       {:ok, conn} ->
         json(conn, %{data: %{access_token: conn.private.api_access_token, renewal_token: conn.private.api_renewal_token}})
 
+      {:error, %{private: %{pow_assent_callback_error: :registration_closed}} = conn} ->
+        registration_closed(conn)
+
       {:error, conn} ->
         conn
         |> put_status(500)
@@ -182,6 +185,9 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
         |> put_status(:unprocessable_entity)
         |> json(%{error: %{code: "email_required", message: "Apple didn’t share an email; please provide one."}})
 
+      {:error, :registration_closed} ->
+        registration_closed(conn)
+
       {:error, reason} ->
         require Logger
 
@@ -282,6 +288,13 @@ defmodule RegistrationsWeb.ApiAuthorizationController do
         # map and it reads the email from THAT instead, dropping ours.
         UserIdentities.create_user(user_identity_params, user_params, nil)
     end
+  end
+
+  # Same response the RegistrationClosed plug gives `POST /powapi/registration`.
+  defp registration_closed(conn) do
+    conn
+    |> put_status(:forbidden)
+    |> json(%{error: %{code: "registration_closed", message: "Registration is closed."}})
   end
 
   defp blank?(nil), do: true

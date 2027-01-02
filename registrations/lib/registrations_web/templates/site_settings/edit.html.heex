@@ -1,0 +1,56 @@
+<div class="row card">
+  <div class="small-12 columns">
+    <h2>Site settings</h2>
+
+    <.form
+      let={f}
+      for={@changeset}
+      action={Routes.site_settings_path(@conn, :update)}
+      method="put"
+    >
+      <%= label f, :placeholder do %>
+        <%= checkbox(f, :placeholder) %> Show placeholder page
+      <% end %>
+      <p class="meta">
+        Visitors who aren’t logged in see the placeholder page and its waitlist
+        form instead of the full homepage.
+      </p>
+
+      <%= label f, :registration_late do %>
+        <%= checkbox(f, :registration_late) %> Registration is late
+      <% end %>
+      <p class="meta">
+        People can still sign up, but the sign-up and invitation pages say
+        registration is closed and that you’ll email them, and the details page
+        warns that changes may be too late. It doesn’t block anything.
+      </p>
+
+      <%= label f, :registration_closed do %>
+        <%= checkbox(f, :registration_closed) %> Close registration
+      <% end %>
+      <p class="meta">
+        Nobody can create an account, on the site, in the app, or with Google
+        or Apple. Invitations, logging in, and editing details still work.
+      </p>
+
+      <%= label f, :request_confirmation do %>
+        <%= checkbox(f, :request_confirmation) %> Ask people to confirm they’re attending
+      <% end %>
+      <p class="meta">
+        The details form shows “Are you attending?” and requires an answer.
+      </p>
+
+      <%= label f, :questions_closed do %>
+        <%= checkbox(f, :questions_closed) %> Close questions
+      <% end %>
+      <p class="meta">
+        Hides the question form and the waitlist form, and refuses anything
+        still sent to them.
+      </p>
+
+      <div>
+        <%= submit("Save", class: "button") %>
+      </div>
+    </.form>
+  </div>
+</div>

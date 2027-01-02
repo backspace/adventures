@@ -61,9 +61,6 @@ config :registrations, RegistrationsWeb.Endpoint,
 # and calculating stacktraces is usually expensive.
 
 # Configure your database
-config :registrations,
-  request_confirmation: true
-
 config :swoosh, :api_client, Swoosh.ApiClient.Hackney
 
 # Optional local HTTPS listener. Activate by exporting

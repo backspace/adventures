@@ -91,14 +91,16 @@
     </p>
   </div>
 </div>
-<div class="row card">
-  <div class="small-12 columns">
-    <h4 class="moving-highlight" id="questions">
-      <i class="fa fa-white fa-question-circle"></i> Questions
-    </h4>
-    <%= render(RegistrationsWeb.SharedView, "question.html", conn: @conn) %>
+<%= unless @questions_closed do %>
+  <div class="row card">
+    <div class="small-12 columns">
+      <h4 class="moving-highlight" id="questions">
+        <i class="fa fa-white fa-question-circle"></i> Questions
+      </h4>
+      <%= render(RegistrationsWeb.SharedView, "question.html", conn: @conn) %>
+    </div>
   </div>
-</div>
+<% end %>
 
 <div class="row card eye">
   <div class="small-12 columns">

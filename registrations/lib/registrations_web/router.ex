@@ -163,6 +163,9 @@ defmodule RegistrationsWeb.Router do
 
     resources "/settings", SettingsController
 
+    get("/site-settings", SiteSettingsController, :edit, as: :site_settings)
+    put("/site-settings", SiteSettingsController, :update, as: :site_settings)
+
     get("/landgrab-event", LandgrabEventController, :edit, as: :landgrab_event)
     put("/landgrab-event", LandgrabEventController, :update, as: :landgrab_event)
 

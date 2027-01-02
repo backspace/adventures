@@ -49,6 +49,27 @@ defmodule Registrations.Integration.Admin do
     assert Users.attending(session, blank_attending.id) == "?"
   end
 
+  test "admin can close questions from site settings", %{session: session} do
+    insert(:octavia, admin: true)
+
+    visit(session, "/")
+    assert has?(session, Query.css("#question_question"))
+
+    Login.login_as_admin(session)
+    click(session, Query.css("a.site-settings"))
+
+    refute has?(session, Query.css("#site_settings_questions_closed:checked"))
+    click(session, Query.css("#site_settings_questions_closed"))
+    click(session, Query.css("button[type=submit]"))
+
+    Nav.assert_info_text(session, "Site settings updated.")
+    assert has?(session, Query.css("#site_settings_questions_closed:checked"))
+    refute has?(session, Query.css("#site_settings_registration_closed:checked"))
+
+    visit(session, "/")
+    refute has?(session, Query.css("#question_question"))
+  end
+
   test "admin can build teams", %{session: session} do
     a =
       insert(:user,
