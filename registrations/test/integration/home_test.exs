@@ -125,12 +125,8 @@ defmodule Registrations.Waydowntown.Integration.Home do
     refute(Home.placeholder_exists?(session))
   end
 
-  test "placeholder shows when set in config, nav is hidden", %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+  test "placeholder shows when set in site settings, nav is hidden", %{session: session} do
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     visit(session, "/")
 
@@ -145,11 +141,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   end
 
   test "placeholder can by bypassed with a query parameter", %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     visit(session, "/?placeholder=false")
 
@@ -157,11 +149,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   end
 
   test "placeholder does not show when logged in", %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     insert(:octavia)
 
@@ -178,11 +166,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   end
 
   test "placeholder page has waitlist form", %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     visit(session, "/")
 
@@ -205,11 +189,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   end
 
   test "placeholder page shows error for invalid email in waitlist form", %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     visit(session, "/")
 
@@ -231,11 +211,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   test "placeholder page doesn't send email when spam is detected in email", %{
     session: session
   } do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     Registrations.ApplicationEnvHelpers.put_application_env_for_test(
       :registrations,
@@ -259,11 +235,7 @@ defmodule Registrations.Waydowntown.Integration.Home do
   test "placeholder page doesn't send email when spam is detected in question", %{
     session: session
   } do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :placeholder,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{placeholder: true})
 
     Registrations.ApplicationEnvHelpers.put_application_env_for_test(
       :registrations,

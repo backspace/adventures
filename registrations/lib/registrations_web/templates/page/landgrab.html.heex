@@ -178,7 +178,7 @@
     </div>
   </div>
 
-  <%= unless Application.get_env(:registrations, :registration_closed) do %>
+  <%= unless @questions_closed do %>
     <div class="row card">
       <div class="small-12 columns">
         <h2>Questions</h2>

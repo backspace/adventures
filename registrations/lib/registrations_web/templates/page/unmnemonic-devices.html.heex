@@ -123,9 +123,11 @@
   </div>
 </div>
 
-<div class="row card">
-  <div class="small-12 columns">
-    <h2 class="moving-erasure">Questions</h2>
-    <%= render(RegistrationsWeb.SharedView, "question.html", conn: @conn) %>
+<%= unless @questions_closed do %>
+  <div class="row card">
+    <div class="small-12 columns">
+      <h2 class="moving-erasure">Questions</h2>
+      <%= render(RegistrationsWeb.SharedView, "question.html", conn: @conn) %>
+    </div>
   </div>
-</div>
+<% end %>

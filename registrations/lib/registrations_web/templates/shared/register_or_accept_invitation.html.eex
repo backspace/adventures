@@ -1,9 +1,9 @@
-<%# Soft warning only — the true close (registration_closed) blocks this page
+<%# Soft close only — the true close (registration_closed) blocks this page
     upstream in Plugs.RegistrationClosed, so it's never reached when closed. %>
-<%= if Application.get_env(:registrations, :registration_warning) do %>
+<%= if Registrations.SiteSettings.current().registration_late do %>
   <div class='row flash'>
     <div class='small-12 columns'>
-      <p class="alert alert-warning callout" role="alert">Registration is closing soon — sign up now to be sure you’re included.</p>
+      <p class="alert alert-danger callout" role="alert">Registration is closed; however, you may continue and we will email you</p>
     </div>
   </div>
 <% end %>

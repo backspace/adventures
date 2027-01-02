@@ -249,11 +249,7 @@ defmodule Registrations.Integration.ClandestineRendezvous.Registrations do
 
   test "when registration is closed, registering is blocked and the details route shows a warning",
        %{session: session} do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :registration_closed,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{registration_closed: true})
 
     visit(session, "/")
 

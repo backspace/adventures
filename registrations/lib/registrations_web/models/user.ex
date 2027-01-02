@@ -94,7 +94,7 @@ defmodule RegistrationsWeb.User do
 
   def details_changeset(model, params \\ %{}) do
     required_fields =
-      if Application.get_env(:registrations, :request_confirmation) do
+      if Registrations.SiteSettings.current().request_confirmation do
         ~w(attending)a
       else
         []

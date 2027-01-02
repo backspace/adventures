@@ -88,6 +88,14 @@
                         class: "roles"
                       ) %>
                     </li>
+                    <li>
+                      <%= active_link(
+                        "Site settings",
+                        @conn,
+                        Routes.site_settings_path(@conn, :edit),
+                        class: "site-settings"
+                      ) %>
+                    </li>
                     <%= if is_unmnemonic_devices() do %>
                       <li>
                         <%= active_link("Settings", @conn, Routes.settings_path(@conn, :index),
