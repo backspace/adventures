@@ -7,11 +7,13 @@
 #   bin/dev-instance info     show this worktree's ports, URL and database
 #   bin/dev-instance drop     drop this worktree's database and free its slot
 #
-# Each worktree claims a slot N (1, 2, …), kept in the gitignored file
-# .dev-instance: HTTPS on 4443+N, HTTP on 4100+N, and the database
-# registrations_dev_<worktree directory>. Pass ADVENTURE and LOCAL_HOSTNAME
-# as for mix phx.server; with LOCAL_HOSTNAME the copy is at
-# https://$LOCAL_HOSTNAME:<HTTPS port>.
+# Each worktree claims a slot N (1, 2, …) from a list shared by every
+# checkout on this machine, in ~/.local/state/registrations-dev-instances:
+# HTTPS on 4443+N, HTTP on 4100+N, and the database
+# registrations_dev_<worktree directory>. A worktree without
+# config/dev.secret.exs gets a link to ~/.config/adventures/dev.secret.exs
+# when that exists. Pass ADVENTURE and LOCAL_HOSTNAME as for mix phx.server;
+# with LOCAL_HOSTNAME the copy is at https://$LOCAL_HOSTNAME:<HTTPS port>.
 #
 # Set DEV_SOURCE_DATABASE to clone a database other than registrations_dev.
 set -euo pipefail
@@ -19,7 +21,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 app_dir=$(pwd)
 worktree=$(git rev-parse --show-toplevel)
-state_file="$app_dir/.dev-instance"
+registry="${XDG_STATE_HOME:-$HOME/.local/state}/registrations-dev-instances"
+legacy_state="$app_dir/.dev-instance"
+shared_secret="$HOME/.config/adventures/dev.secret.exs"
 
 export PGHOST=${PGHOST:-localhost} PGPORT=${PGPORT:-5432}
 export PGUSER=${PGUSER:-postgres} PGPASSWORD=${PGPASSWORD:-postgres}
@@ -35,25 +39,46 @@ fi
 
 listening() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
-claimed_slots() {
-  git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r dir; do
-    f="$dir/registrations/.dev-instance"
-    if [ "$f" != "$state_file" ] && [ -f "$f" ]; then sed -n 's/^SLOT=//p' "$f"; fi
+# Each slot is a file named by its number that holds the claiming worktree's
+# path.
+own_slot() {
+  local f
+  for f in "$registry"/*; do
+    if [ -f "$f" ] && [ "$(cat "$f")" = "$worktree" ]; then
+      basename "$f"
+      return
+    fi
   done
+}
+
+# Creating the slot's file is the claim; noclobber makes it fail when
+# another worktree got there first. A slot whose worktree is gone is free.
+try_claim() {
+  local f="$registry/$1"
+  if [ -f "$f" ] && [ ! -d "$(cat "$f")" ]; then rm -f "$f"; fi
+  (set -o noclobber; echo "$worktree" >"$f") 2>/dev/null
 }
 
 claim_slot() {
-  local taken slot=1
-  taken=$(claimed_slots)
-  while grep -qx "$slot" <<<"$taken" || listening $((4443 + slot)) || listening $((4100 + slot)); do
+  local slot=1 legacy=""
+  mkdir -p "$registry"
+  # Keep the slot an older version of this script recorded in the worktree.
+  if [ -f "$legacy_state" ]; then
+    legacy=$(sed -n 's/^SLOT=//p' "$legacy_state")
+  fi
+  if [ -n "$legacy" ] && try_claim "$legacy"; then return; fi
+  until ! listening $((4443 + slot)) && ! listening $((4100 + slot)) && try_claim "$slot"; do
     slot=$((slot + 1))
   done
-  echo "SLOT=$slot" >"$state_file"
 }
 
 load_slot() {
-  [ -f "$state_file" ] || claim_slot
-  slot=$(sed -n 's/^SLOT=//p' "$state_file")
+  slot=$(own_slot)
+  if [ -z "$slot" ]; then
+    claim_slot
+    slot=$(own_slot)
+  fi
+  rm -f "$legacy_state"
   https_port=$((4443 + slot))
   http_port=$((4100 + slot))
 }
@@ -111,7 +136,8 @@ case "${1:-start}" in
     else
       echo "$database doesn't exist."
     fi
-    rm -f "$state_file"
+    slot=$(own_slot)
+    if [ -n "$slot" ]; then rm -f "$registry/$slot"; fi
     ;;
 
   start)
@@ -120,9 +146,13 @@ case "${1:-start}" in
 
     main_worktree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
     secret="config/dev.secret.exs"
-    if [ ! -f "$secret" ] && [ -f "$main_worktree/registrations/$secret" ]; then
-      cp "$main_worktree/registrations/$secret" "$secret"
-      echo "Copied $secret from $main_worktree."
+    if [ ! -e "$secret" ] && [ ! -L "$secret" ]; then
+      if [ -f "$shared_secret" ]; then
+        ln -s "$shared_secret" "$secret"
+        echo "Linked $secret to $shared_secret."
+      else
+        echo "No $shared_secret; starting without dev secrets." >&2
+      fi
     fi
 
     # Reuse the main checkout's esbuild and Sass downloads; fetching them
