@@ -1,8 +1,9 @@
 // Camera barcode scanning for the pole authoring form. This is its own
 // bundle, loaded only by the form, because quagga2 is too heavy to send to
 // every Landgrab page. Pole barcodes are 1D: the tags seen so far are
-// Code 128, and Code 39 and Interleaved 2 of 5 are the other usual
-// symbologies on utility pole tags.
+// Code 128, and Code 39 is the other usual symbology on utility pole tags.
+// Interleaved 2 of 5 is left out: its reader turned blurred Code 128 and UPC
+// frames into random digits in testing.
 import Quagga from '@ericblade/quagga2';
 
 (function () {
@@ -84,7 +85,7 @@ import Quagga from '@ericblade/quagga2';
           target: viewfinder,
           constraints: { facingMode: 'environment' },
         },
-        decoder: { readers: ['code_128_reader', 'code_39_reader', 'i2of5_reader'] },
+        decoder: { readers: ['code_128_reader', 'code_39_reader'] },
         // Read across the middle of the frame, under the aiming line, instead
         // of searching for the barcode: quagga2's locator missed Code 128
         // tags at some sizes in testing, and reading the middle didn't.
