@@ -51,7 +51,7 @@ defmodule RegistrationsWeb do
       import Phoenix.Controller, only: [get_csrf_token: 0, get_flash: 2, view_module: 1]
 
       # Use all HTML functionality (forms, tags, etc)
-      import RegistrationsWeb.Session, only: [current_user: 1, logged_in?: 1, admin?: 1]
+      import RegistrationsWeb.Session, only: [current_user: 1, logged_in?: 1, admin?: 1, author?: 1]
 
       # Adapter from http://stackoverflow.com/a/31577025/760389
       def active_class(conn, path) do

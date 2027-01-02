@@ -1,0 +1,166 @@
+<.form
+  let={f}
+  for={@changeset}
+  action={@action}
+  multipart
+  class="author-pole-form"
+  data-author-pole-form
+>
+  <%= if @changeset.action do %>
+    <div class="alert alert-danger callout" role="alert">
+      <p>The pole wasn’t saved. Fix the fields marked below and submit again.</p>
+      <p>Choose any photos again: the browser doesn’t keep them after a failed submit.</p>
+    </div>
+  <% end %>
+
+  <% barcode_error = barcode_error(f) %>
+  <div class="form-group">
+    <%= label(f, :barcode, "Barcode") %>
+    <%= text_input(f, :barcode,
+      required: true,
+      autocomplete: "off",
+      autocapitalize: "off",
+      autocorrect: "off",
+      spellcheck: "false",
+      "aria-describedby":
+        if(barcode_error, do: "barcode-help barcode-error", else: "barcode-help"),
+      "aria-invalid": if(barcode_error, do: "true")
+    ) %>
+    <p class="help-text" id="barcode-help">Type the code printed with the barcode on the pole.</p>
+    <%= if barcode_error do %>
+      <p class="form-error is-visible" id="barcode-error"><%= barcode_error %></p>
+    <% end %>
+    <div
+      class="author-pole-scanner"
+      data-barcode-scanner
+      data-barcode-input={input_id(f, :barcode)}
+      hidden
+    >
+      <button
+        type="button"
+        class="button hollow expanded"
+        data-scan-button
+        data-label-again="Scan again"
+      >
+        Scan barcode
+      </button>
+      <div class="author-pole-scanner__viewfinder" data-scan-viewfinder hidden></div>
+      <button type="button" class="button hollow expanded" data-scan-cancel hidden>
+        Stop scanning
+      </button>
+      <p class="author-pole-scanner__status" data-scan-status role="status"></p>
+    </div>
+  </div>
+
+  <% latitude = Ecto.Changeset.get_field(@changeset, :latitude) %>
+  <% longitude = Ecto.Changeset.get_field(@changeset, :longitude) %>
+  <% accuracy_m = Ecto.Changeset.get_field(@changeset, :accuracy_m) %>
+  <% location = location_text(latitude, longitude, accuracy_m) %>
+  <% location_error = field_error(f, :latitude) || field_error(f, :longitude) %>
+  <fieldset class="form-group author-pole-location" data-pole-location>
+    <legend>Location</legend>
+    <%= hidden_input(f, :latitude, data: [location_field: "latitude"]) %>
+    <%= hidden_input(f, :longitude, data: [location_field: "longitude"]) %>
+    <%= hidden_input(f, :accuracy_m, data: [location_field: "accuracy"]) %>
+    <p class="author-pole-location__status" data-location-status role="status">
+      <%= location || "No location yet. Stand at the pole, then get your location." %>
+    </p>
+    <%= if location_error do %>
+      <p class="form-error is-visible" id="location-error" data-location-error>
+        Get a location before submitting.
+      </p>
+    <% end %>
+    <button
+      type="button"
+      class="button hollow expanded"
+      data-location-button
+      data-label-set="Update location"
+      aria-describedby={if(location_error, do: "location-error")}
+    >
+      <%= if location, do: "Update location", else: "Get my location" %>
+    </button>
+    <noscript>
+      <p class="form-error is-visible">
+        This page needs JavaScript to read your location. Turn it on in your browser settings, then reload.
+      </p>
+    </noscript>
+  </fieldset>
+
+  <% photos_error = field_error(f, :photos) %>
+  <div class="form-group">
+    <%= label(f, :photos, if(@photo_ids == [], do: "Photos", else: "Add photos")) %>
+    <%= if @photo_ids != [] do %>
+      <ul class="author-pole-photos">
+        <%= for id <- @photo_ids do %>
+          <li>
+            <img src={Routes.author_photo_path(@conn, :photo, id)} alt="Photo of this pole" />
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <%= file_input(f, :photos,
+      accept: "image/*",
+      multiple: true,
+      "aria-describedby": if(photos_error, do: "photos-help photos-error", else: "photos-help"),
+      "aria-invalid": if(photos_error, do: "true")
+    ) %>
+    <p class="help-text" id="photos-help">
+      A photo helps validators find the pole. Show the pole and what’s around it.
+    </p>
+    <%= if photos_error do %>
+      <p class="form-error is-visible" id="photos-error"><%= photos_error %></p>
+    <% end %>
+  </div>
+
+  <div class="form-group">
+    <%= label(f, :label, "Label") %>
+    <%= text_input(f, :label, "aria-describedby": "label-help") %>
+    <p class="help-text" id="label-help">
+      Optional. A short name you’ll recognise, like “bus shelter on Main”.
+    </p>
+  </div>
+
+  <div class="form-group">
+    <%= label(f, :notes, "Notes") %>
+    <%= textarea(f, :notes, rows: 3, "aria-describedby": "notes-help") %>
+    <p class="help-text" id="notes-help">Optional. Anything that helps someone find the pole.</p>
+  </div>
+
+  <% selected_tags = Ecto.Changeset.get_field(@changeset, :accessibility_tags) || [] %>
+  <fieldset class="form-group accessibility-tags">
+    <legend>Accessibility</legend>
+    <p class="help-text" id="pole-tags-help">
+      Check anything someone reaching the pole would face.
+    </p>
+    <input type="hidden" name={input_name(f, :accessibility_tags) <> "[]"} value="" />
+    <ul class="tag-picker" aria-describedby="pole-tags-help">
+      <%= for {tag, tag_label} <- accessibility_tags() do %>
+        <li>
+          <label class="tag-chip">
+            <input
+              type="checkbox"
+              name={input_name(f, :accessibility_tags) <> "[]"}
+              value={tag}
+              checked={tag in selected_tags}
+            />
+            <span class="tag-chip__label"><%= tag_label %></span>
+          </label>
+        </li>
+      <% end %>
+    </ul>
+  </fieldset>
+
+  <div class="form-group">
+    <%= label(f, :accessibility_notes, "Accessibility notes") %>
+    <%= textarea(f, :accessibility_notes, rows: 2) %>
+  </div>
+
+  <div class="form-group">
+    <%= submit(@submit_label,
+      class: "button expanded",
+      data: [submitting_label: "Saving…"]
+    ) %>
+  </div>
+</.form>
+<script defer src={Routes.static_path(@conn, "/js/landgrab-barcode-scanner.js")}>
+</script>
