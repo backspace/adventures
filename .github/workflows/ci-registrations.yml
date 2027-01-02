@@ -71,3 +71,84 @@ jobs:
         with:
           check_name: "Registrations test results"
           files: registrations/_build/test/lib/registrations/test-junit-report.xml
+
+  dev-instance:
+    name: bin/dev-instance smoke test
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      ADVENTURE: landgrab
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - uses: actions/cache@v4
+        with:
+          path: |
+            registrations/deps
+            registrations/_build
+          key: ${{ runner.os }}-dev-instance-${{ hashFiles('registrations/mix.lock') }}
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: registrations/assets/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: registrations/assets/package.json
+          cache: pnpm
+          cache-dependency-path: registrations/assets/pnpm-lock.yaml
+      - name: Create the main dev database with a marker row
+        working-directory: registrations
+        run: |
+          mix local.rebar --force
+          mix local.hex --force
+          mix deps.get
+          mix ecto.create
+          mix ecto.migrate
+          psql -d registrations_dev -c "create table dev_instance_marker (id int); insert into dev_instance_marker values (42)"
+      - name: Start a copy, check it, and drop it
+        working-directory: registrations
+        run: |
+          set -x
+          bin/dev-instance > dev-instance.log 2>&1 &
+          server=$!
+
+          # The first start compiles the app in dev, which takes a while.
+          for i in $(seq 1 120); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4101/ || true)
+            [ "$status" != 000 ] && break
+            kill -0 "$server" || { echo "bin/dev-instance exited"; exit 1; }
+            sleep 5
+          done
+          [ "$status" -ge 200 ] && [ "$status" -lt 500 ]
+
+          # The copy runs on slot 1's port with its own cookie and a clone
+          # of the main dev database.
+          curl -sS -D - -o /dev/null http://localhost:4101/ | grep -i '^set-cookie: _registrations_dev_adventures_key='
+          [ "$(psql -d registrations_dev_adventures -Atc 'select id from dev_instance_marker')" = 42 ]
+
+          # Another worktree gets the next slot.
+          git worktree add --detach "$RUNNER_TEMP/second" HEAD
+          (cd "$RUNNER_TEMP/second/registrations" && bin/dev-instance info) | grep -x 'HTTP:     http://localhost:4102'
+          (cd "$RUNNER_TEMP/second/registrations" && bin/dev-instance drop)
+
+          # drop removes the clone, even with the server connected, and
+          # leaves the main dev database alone.
+          bin/dev-instance drop
+          kill "$server" || true
+          [ -z "$(psql -d postgres -Atc "select 1 from pg_database where datname = 'registrations_dev_adventures'")" ]
+          [ "$(psql -d registrations_dev -Atc 'select id from dev_instance_marker')" = 42 ]
+      - name: Show the server log
+        if: failure()
+        working-directory: registrations
+        run: tail -n 200 dev-instance.log
