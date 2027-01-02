@@ -95,6 +95,8 @@ jobs:
       # Run integration tests on Android emulator
       - name: Run full-stack integration tests
         uses: reactivecircus/android-emulator-runner@v2
+        # A passing run takes about 15 minutes; a hung adb install never ends
+        timeout-minutes: 30
         with:
           working-directory: waydowntown_app
           # adb install hangs intermittently on the API 24 image under emulator 37
