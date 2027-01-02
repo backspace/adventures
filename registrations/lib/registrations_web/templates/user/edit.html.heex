@@ -53,9 +53,15 @@
       <% end %>
       <div class="form-group">
         <%= label(f, :team_emails, phrase("team_emails_label")) %>
-        <%= text_input(f, :team_emails,
+        <%!-- One comma-separated email input; assets/js/team-emails.js turns
+            it into one field per teammate when JavaScript runs. --%>
+        <%= email_input(f, :team_emails,
+          multiple: true,
+          value: team_emails_for_input(f),
           class: "form-control",
-          "aria-describedby": "team-emails-help"
+          autocomplete: "off",
+          "aria-describedby": "team-emails-help",
+          "data-team-emails": true
         ) %>
         <p class="help-text" id="team-emails-help"><%= phrase("team_emails_help") %></p>
       </div>
