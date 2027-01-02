@@ -45,14 +45,23 @@ defmodule RegistrationsWeb.Endpoint do
   plug(Plug.MethodOverride)
   plug(Plug.Head)
 
-  plug(Plug.Session,
-    store: :cookie,
-    key: Application.compile_env(:registrations, :session_key, "_registrations_key"),
-    signing_salt: "dBMzbbb9",
-    max_age: 60 * 60 * 24 * 365
-  )
+  plug(:session)
 
   plug(RegistrationsWeb.Router)
+
+  # The cookie name is read per request, not at compile time, so a dev build
+  # compiled without bin/dev-instance's DEV_DATABASE still starts under it.
+  defp session(conn, _opts) do
+    opts =
+      Plug.Session.init(
+        store: :cookie,
+        key: Application.get_env(:registrations, :session_key, "_registrations_key"),
+        signing_salt: "dBMzbbb9",
+        max_age: 60 * 60 * 24 * 365
+      )
+
+    Plug.Session.call(conn, opts)
+  end
 
   defp hsts(conn, _opts) do
     case Plug.Conn.get_req_header(conn, "x-forwarded-proto") do
