@@ -32,8 +32,10 @@ defmodule RegistrationsWeb.UserController do
 
     current_user = Repo.preload(current_user_only, team: [:users])
 
+    settings = Registrations.SiteSettings.current()
+
     conn =
-      if Application.get_env(:registrations, :registration_closed) do
+      if settings.registration_late or settings.registration_closed do
         put_flash(
           conn,
           :error,

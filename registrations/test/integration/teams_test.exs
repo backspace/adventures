@@ -190,11 +190,7 @@ defmodule Registrations.Integration.Teams do
   test "when confirmation-requesting is enabled, show and require the fields", %{
     session: session
   } do
-    Registrations.ApplicationEnvHelpers.put_application_env_for_test(
-      :registrations,
-      :request_confirmation,
-      true
-    )
+    {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{request_confirmation: true})
 
     insert(:user,
       email: "takver@example.com",

@@ -39,7 +39,7 @@
     <%= form_for @changeset, Routes.user_path(@conn, :update), fn f -> %>
       <%= render(RegistrationsWeb.SharedView, "errors.html", changeset: @changeset, f: f) %>
 
-      <%= if Application.get_env(:registrations, :request_confirmation) do %>
+      <%= if Registrations.SiteSettings.current().request_confirmation do %>
         <div class="form-group attending">
           <legend>Are you attending?</legend>
           <%= radio_button(f, :attending, true, class: "attending-true", id: "attending-true") %>

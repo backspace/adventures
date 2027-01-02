@@ -38,11 +38,6 @@ config :registrations, RegistrationsWeb.Endpoint,
 
 config :registrations, :pow, cache_store_backend: RegistrationsWeb.Pow.RedisCache
 
-config :registrations,
-  request_confirmation: false,
-  registration_closed: false,
-  registration_warning: false
-
 config :sentry,
   environment_name: Mix.env(),
   enable_source_code_context: true,

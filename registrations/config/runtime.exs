@@ -59,17 +59,11 @@ deploy_env =
     case config_env() do
       :prod -> "production"
       :dev -> "development"
-      # Whether to show the placeholder page to unauthenticated visitors.
-      # Read at boot so staging/prod can flip it via a Coolify env-var change
-      # + restart, with no redeploy. Defaults to false when unset.
       :test -> "test"
     end
 
 config :registrations,
   deploy_env: deploy_env
-
-config :registrations,
-  placeholder: System.get_env("PLACEHOLDER") == "true"
 
 config :registrations,
   spam_strings: spam_strings
@@ -205,17 +199,6 @@ if config_env() == :prod do
           [
             apple: [
               client_id: apple_client_id,
-              # Feature flags read at boot, so staging/prod can flip them via a Coolify
-              # env-var change + restart, with no redeploy. Each defaults to false unless
-              # its var is exactly "true".
-              #   REQUEST_CONFIRMATION — the user details form shows (and requires) the
-              #     "Are you attending?" field (see user.ex details_changeset and
-              #     user/edit.html.heex).
-              #   REGISTRATION_CLOSED — new self sign-ups are truly blocked: the sign-up
-              #     endpoints stop creating accounts (see Plugs.RegistrationClosed).
-              #     Invitations, login, password reset, and detail edits stay open.
-              #   REGISTRATION_WARNING — a soft banner warning that registration is closing;
-              #     does NOT block anything (see register_or_accept_invitation.html.eex).
               team_id: apple_team_id,
               private_key_id: apple_key_id,
               private_key: apple_private_key,
@@ -249,11 +232,6 @@ if config_env() == :prod do
     location: location,
     base_url: base_url,
     start_time: start_time
-
-  config :registrations,
-    request_confirmation: System.get_env("REQUEST_CONFIRMATION") == "true",
-    registration_closed: System.get_env("REGISTRATION_CLOSED") == "true",
-    registration_warning: System.get_env("REGISTRATION_WARNING") == "true"
 
   config :sentry, dsn: sentry_dsn
 

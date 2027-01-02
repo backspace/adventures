@@ -115,4 +115,33 @@ defmodule RegistrationsWeb.Api.AuthorizationAppleNativeTest do
     refute apple_identity("apple-uid-attacker")
     assert Repo.get(RegistrationsWeb.User, victim.id).id == victim.id
   end
+
+  describe "when registration is closed" do
+    setup do
+      {:ok, _} = Registrations.SiteSettings.update(%Registrations.SiteSettings{}, %{registration_closed: true})
+      :ok
+    end
+
+    test "a new Apple user gets registration_closed (403) and no account", %{conn: conn} do
+      stub_claims(%{
+        "sub" => "apple-uid-closed",
+        "email" => "closed@example.com",
+        "email_verified" => "true"
+      })
+
+      body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(403)
+      assert body["error"]["code"] == "registration_closed"
+      refute Repo.get_by(RegistrationsWeb.User, email: "closed@example.com")
+      refute apple_identity("apple-uid-closed")
+    end
+
+    test "a returning Apple user still signs in", %{conn: conn} do
+      user = insert(:user, email: "returning-closed@example.com")
+      Repo.insert!(%UserIdentity{provider: "apple", uid: "apple-uid-return-closed", user_id: user.id})
+      stub_claims(%{"sub" => "apple-uid-return-closed"})
+
+      body = conn |> post_callback(%{"identity_token" => "tok"}) |> json_response(200)
+      assert body["data"]["access_token"]
+    end
+  end
 end
