@@ -102,7 +102,7 @@
         <%= for {id, n} <- Enum.with_index(@photo_ids, 1) do %>
           <li>
             <img
-              src={Routes.author_photo_path(@conn, :photo, id)}
+              src={Routes.author_photo_path(@conn, :show_thumb, id)}
               alt={"Photo #{n} of this pole"}
             />
             <%!-- phoenix_html sends this as a DELETE, outside the pole form. --%>

@@ -33,6 +33,11 @@ defmodule RegistrationsWeb.Router do
     )
   end
 
+  # Browser routes that need someone signed in, with no role required.
+  pipeline :browser_signed_in do
+    plug(RequireAuthenticated, error_handler: Pow.Phoenix.PlugErrorHandler)
+  end
+
   pipeline :jsonapi do
     plug(JSONAPI.EnsureSpec)
     plug(JSONAPI.Deserializer)
@@ -166,7 +171,6 @@ defmodule RegistrationsWeb.Router do
     # Pole authoring from a phone browser, for users with the `author` role:
     # the browser-session counterpart of /landgrab/drafts.
     resources("/author/poles", AuthorPoleController, only: [:index, :new, :create, :edit, :update])
-    get("/author/photos/:id", AuthorPoleController, :photo, as: :author_photo)
     delete("/author/photos/:id", AuthorPoleController, :delete_photo, as: :author_photo)
 
     get("/user-roles", AdminUserRoleController, :index, as: :admin_user_role)
@@ -186,6 +190,14 @@ defmodule RegistrationsWeb.Router do
     # render the site's account form.
     get("/session/exchange", SessionExchangeController, :redeem)
     get("/", PageController, :index)
+  end
+
+  # The app's photo thumbnails, for the pole authoring pages. The app reaches
+  # the same action at /landgrab/attachments/:id/thumb with its token.
+  scope "/author", RegistrationsWeb.Landgrab, as: :author do
+    pipe_through([:browser, :browser_signed_in])
+
+    get("/photos/:id", AttachmentController, :show_thumb, as: :photo)
   end
 
   scope "/api", RegistrationsWeb do

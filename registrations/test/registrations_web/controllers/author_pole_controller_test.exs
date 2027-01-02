@@ -216,7 +216,9 @@ defmodule RegistrationsWeb.AuthorPoleControllerTest do
       attachment
     end
 
-    test "serve the thumbnail to the pole's author and no one else", %{conn: conn} do
+    # The same action as the app's /landgrab/attachments/:id/thumb, so the
+    # same rule: anyone signed in, no one signed out.
+    test "serve the thumbnail to anyone signed in, as the app does", %{conn: conn} do
       user = author()
       attachment = user |> draft() |> photo(user)
 
@@ -224,7 +226,11 @@ defmodule RegistrationsWeb.AuthorPoleControllerTest do
       assert response(own, 200) == attachment.thumbnail_data
       assert get_resp_header(own, "content-type") == ["image/jpeg"]
 
-      assert build_conn() |> sign_in(author()) |> get("/author/photos/#{attachment.id}") |> response(404)
+      other = build_conn() |> sign_in(insert(:user)) |> get("/author/photos/#{attachment.id}")
+      assert response(other, 200) == attachment.thumbnail_data
+
+      signed_out = get(build_conn(), "/author/photos/#{attachment.id}")
+      assert redirected_to(signed_out) =~ "/session/new"
     end
 
     test "the author removes a photo from their draft and keeps the others", %{conn: conn} do

@@ -91,18 +91,19 @@ defmodule RegistrationsWeb.Landgrab.AttachmentController do
   def delete(conn, %{"id" => id}) do
     user = Pow.Plug.current_user(conn)
 
-    case Landgrab.get_attachment(id) do
+    with %{} = attachment <- Landgrab.get_attachment(id),
+         {:ok, _} <- Landgrab.delete_attachment(user, attachment) do
+      send_resp(conn, :no_content, "")
+    else
       nil ->
         conn |> put_status(:not_found) |> json(%{error: %{code: "not_found"}})
 
-      %{creator_id: creator_id} = attachment when creator_id == user.id ->
-        {:ok, _} = Landgrab.delete_attachment(attachment)
-        send_resp(conn, :no_content, "")
+      {:error, :forbidden} ->
+        forbidden(conn, "You can only delete your own attachments.")
 
-      _ ->
-        conn
-        |> put_status(:forbidden)
-        |> json(%{error: %{code: "forbidden", detail: "You can only delete your own attachments."}})
+      {:error, {:not_draft, parent}} ->
+        kind = if match?(%Registrations.Landgrab.Pole{}, parent), do: "pole", else: "puzzlet"
+        forbidden(conn, "Only attachments on drafts can be deleted; this #{kind} is #{parent.status}.")
     end
   end
 
@@ -131,6 +132,12 @@ defmodule RegistrationsWeb.Landgrab.AttachmentController do
         |> put_view(RegistrationsWeb.ChangesetView)
         |> render("error.json", %{changeset: changeset})
     end
+  end
+
+  defp forbidden(conn, detail) do
+    conn
+    |> put_status(:forbidden)
+    |> json(%{error: %{code: "forbidden", detail: detail}})
   end
 
   defp bad_request(conn, detail) do

@@ -14,7 +14,7 @@
             <%= if photo_id do %>
               <img
                 class="author-poles__thumb"
-                src={Routes.author_photo_path(@conn, :photo, photo_id)}
+                src={Routes.author_photo_path(@conn, :show_thumb, photo_id)}
                 alt=""
               />
             <% else %>
