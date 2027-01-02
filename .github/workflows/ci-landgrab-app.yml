@@ -8,7 +8,7 @@ on:
     paths:
       - "landgrab_app/**"
       - ".github/workflows/ci-landgrab-app.yml"
-      - ".tool-versions"
+      - "mise.toml"
 
 jobs:
   flutter-test:
@@ -17,9 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read Flutter version from .tool-versions
+      - name: Read Flutter version from mise.toml
         id: flutter-version
-        run: echo "version=$(awk '$1 == "flutter" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(sed -n 's/^flutter = "\(.*\)"$/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
