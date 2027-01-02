@@ -73,6 +73,10 @@ defmodule Registrations.Pages.Details do
     session
   end
 
+  def remove_team_email(session, index) do
+    Browser.click(session, Query.css("[data-test-remove-team-email]", at: index, minimum: index + 1))
+  end
+
   def team_email_fields(session) do
     session
     |> Browser.all(Query.css("[data-test-team-email]"))

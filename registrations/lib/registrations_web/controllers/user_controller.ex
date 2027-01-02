@@ -93,7 +93,9 @@ defmodule RegistrationsWeb.UserController do
 
   def update(conn, %{"user" => user_params}) do
     users = Repo.all(User)
-    current_user = conn.assigns[:current_user]
+    # Pow's current_user is the user as of sign-in, so a field saved since
+    # then and now cleared would look unchanged; compare against the database.
+    current_user = Repo.get!(User, conn.assigns[:current_user].id)
     changeset = User.details_changeset(current_user, user_params)
 
     current_user = Repo.preload(current_user, team: [:users])

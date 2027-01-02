@@ -178,6 +178,18 @@ defmodule Registrations.Integration.Teams do
 
     assert Details.team_emails(session) == "shevek@example.com"
     assert Details.team_email_fields(session) == ["shevek@example.com"]
+
+    Details.submit(session)
+    Nav.assert_info_text(session, "Your details were saved")
+    assert Details.team_email_fields(session) == ["shevek@example.com"]
+
+    Details.remove_team_email(session, 0)
+    assert Details.team_email_fields(session) == [""]
+
+    Details.submit(session)
+    Nav.assert_info_text(session, "Your details were saved")
+    assert Details.team_email_fields(session) == [""]
+    assert Repo.get_by!(RegistrationsWeb.User, email: "takver@example.com").team_emails == nil
   end
 
   test "the table is hidden when empty", %{session: session} do
