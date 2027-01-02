@@ -726,3 +726,29 @@ img.author-poles__thumb,
   min-height: 2.75rem;
   margin: 0.25rem 0 0;
 }
+
+// The team email buttons (assets/js/team-emails.js) in the charcoal palette:
+// Foundation's grey Remove button and blue hollow button are under 4.5:1.
+.team-emails .button.secondary {
+  background-color: $landgrab-raised;
+  border: 1px solid $landgrab-edge;
+  color: $landgrab-bone;
+
+  &:hover,
+  &:focus {
+    background-color: $landgrab-edge;
+    color: $landgrab-bone;
+  }
+}
+
+.team-emails + .button.hollow {
+  border-color: $landgrab-sky;
+  color: $landgrab-sky;
+
+  &:hover,
+  &:focus {
+    background-color: rgba($landgrab-sky, 0.1);
+    border-color: lighten($landgrab-sky, 10%);
+    color: lighten($landgrab-sky, 10%);
+  }
+}
