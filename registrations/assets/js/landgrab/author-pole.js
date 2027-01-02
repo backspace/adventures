@@ -64,6 +64,8 @@
         longitude.value = lng;
         accuracy.value = acc;
         clearServerError();
+        // The map (landgrab-pole-map.js) reads the new values from the fields.
+        block.dispatchEvent(new CustomEvent('pole:location'));
         setStatus(`${lat.toFixed(5)}, ${lng.toFixed(5)} · within ${Math.round(acc)} m`);
         button.textContent = button.dataset.labelSet;
         setWaiting(false);

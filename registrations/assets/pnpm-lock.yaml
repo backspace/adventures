@@ -25,6 +25,9 @@ importers:
       jquery:
         specifier: ^3.6.0
         version: 3.7.1
+      leaflet:
+        specifier: 2.0.0-beta.6
+        version: 2.0.0-beta.6
       phoenix:
         specifier: file:../deps/phoenix
         version: file:../deps/phoenix
@@ -193,6 +196,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@types/geojson@7946.0.16':
+    resolution: {integrity: sha512-6C8nqWur3j98U6+lXDfTUWIfgvZU+EumvpHKcYjujKH7woYyLj2sUmff0tRhrqM7BohUw7Pz3ZB1jj2gW9Fvmg==}
+
   '@types/ndarray@1.1.0':
     resolution: {integrity: sha512-go+C6vHBUuO9jH6Tj6qEZ63JEGoMSxFdmd+6QAtthGD6xumBfIz3RbNDDs2aoRVLf9naH8lk5jnWy2UHHKgYQQ==}
 
@@ -230,6 +236,9 @@ packages:
 
   jquery@3.7.1:
     resolution: {integrity: sha512-m4avr8yL8kmFN8psrbFFFmB/If14iN5o9nw/NgnnM+kybDJpRsAynV2BsfpTYrTRysYUdADVD7CkUUizgkpLfg==}
+
+  leaflet@2.0.0-beta.6:
+    resolution: {integrity: sha512-i1Dw+K4bgPFSTjSadnKdsSfosO4T+tw3MxNzHHR4eJb6+ihWp35iyYCeGG+axFRDZGwmAg8l5DPrNmxhbt+D3w==}
 
   ndarray-ops@1.2.2:
     resolution: {integrity: sha512-BppWAFRjMYF7N/r6Ie51q6D4fs0iiGmeXIACKY66fLpnwIui3Wc3CXiD/30mgLbDjPpSLrsqcp3Z62+IcHZsDw==}
@@ -399,6 +408,8 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
+  '@types/geojson@7946.0.16': {}
+
   '@types/ndarray@1.1.0':
     optional: true
 
@@ -429,6 +440,10 @@ snapshots:
     optional: true
 
   jquery@3.7.1: {}
+
+  leaflet@2.0.0-beta.6:
+    dependencies:
+      '@types/geojson': 7946.0.16
 
   ndarray-ops@1.2.2:
     dependencies:

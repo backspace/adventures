@@ -41,6 +41,19 @@ defmodule RegistrationsWeb.AuthorPoleView do
 
   def location_text(_latitude, _longitude, _accuracy_m), do: nil
 
+  @doc """
+  The app's basemap, CARTO Positron, as a Leaflet URL template. Without a
+  key CARTO serves "API key required" placeholder tiles.
+  """
+  def map_tile_url do
+    url = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+
+    case Application.get_env(:registrations, :carto_api_key) do
+      key when is_binary(key) and key != "" -> url <> "?key=" <> URI.encode_www_form(key)
+      _ -> url
+    end
+  end
+
   defp format_coordinate(value), do: :erlang.float_to_binary(value / 1, decimals: 5)
 
   @doc """
