@@ -79,6 +79,7 @@ function enhance(original) {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "button secondary";
+    remove.dataset.testRemoveTeamEmail = "";
     remove.textContent = "Remove";
     remove.addEventListener("click", () => {
       const all = rows();
