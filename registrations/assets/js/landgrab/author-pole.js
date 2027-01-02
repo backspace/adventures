@@ -76,6 +76,15 @@
     );
   });
 
+  // The native "2 files" text is hidden with the input, so say what's chosen.
+  const photoInput = form.querySelector('[data-photo-input]');
+  const photosChosen = form.querySelector('[data-photos-chosen]');
+  photoInput.addEventListener('change', () => {
+    const count = photoInput.files.length;
+    photosChosen.textContent =
+      count === 0 ? '' : `${count} ${count === 1 ? 'photo' : 'photos'} chosen`;
+  });
+
   form.addEventListener('submit', (event) => {
     if (!latitude.value || !longitude.value) {
       event.preventDefault();

@@ -503,11 +503,21 @@ $author-validated: #1f6b2a;
   .form-group {
     margin-bottom: 1.25rem;
   }
+}
 
-  // Foundation's file input is unstyled; give it room for a thumb.
-  input[type="file"] {
-    min-height: 2.75rem;
-    margin-bottom: 0.5rem;
+// The photo input is hidden visually; its label is the button, so show the
+// input's keyboard focus on the label.
+.author-pole-photo-field input:focus-visible + .author-pole-photo-picker {
+  outline: 2px solid black;
+  outline-offset: 2px;
+}
+
+.author-pole-photo-field__chosen {
+  margin: 0;
+  font-weight: 600;
+
+  &:empty {
+    display: none;
   }
 }
 
