@@ -11,6 +11,12 @@ config :registrations, :onboarding_links,
   android_group: System.get_env("ONBOARDING_ANDROID_GROUP"),
   android_install: System.get_env("ONBOARDING_ANDROID_INSTALL")
 
+# CARTO basemap tiles for the pole authoring map need a key. In dev it can
+# come from config/dev.secret.exs instead, so only override when it's set.
+if carto_api_key = System.get_env("CARTO_API_KEY") do
+  config :registrations, carto_api_key: carto_api_key
+end
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration

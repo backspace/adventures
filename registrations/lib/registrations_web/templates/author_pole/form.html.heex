@@ -65,6 +65,14 @@
     <p class="author-pole-location__status" data-location-status role="status">
       <%= location || "No location yet. Stand at the pole, then get your location." %>
     </p>
+    <div
+      class="author-pole-map"
+      data-pole-map
+      data-tile-url={map_tile_url()}
+      aria-label="Map of the pole’s location"
+      hidden
+    >
+    </div>
     <%= if location_error do %>
       <p class="form-error is-visible" id="location-error" data-location-error>
         Get a location before submitting.
@@ -183,4 +191,6 @@
   </div>
 </.form>
 <script defer src={Routes.static_path(@conn, "/js/landgrab-barcode-scanner.js")}>
+</script>
+<script defer src={Routes.static_path(@conn, "/js/landgrab-pole-map.js")}>
 </script>

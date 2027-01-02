@@ -58,6 +58,7 @@ config :esbuild,
       js/clandestine-rendezvous.js
       js/landgrab.js
       js/landgrab-barcode-scanner.js
+      js/landgrab-pole-map.js
       js/unmnemonic-devices.js
       js/waydowntown.js
       --bundle

@@ -53,6 +53,8 @@ defmodule Registrations.Integration.AuthorPoles do
     |> click(Query.button("Get my location"))
     |> assert_has(Query.css("[data-location-status]", text: "49.89510, -97.13840 · within 8 m"))
     |> assert_has(Query.button("Update location"))
+    |> assert_has(Query.css("[data-pole-map] .leaflet-marker-icon"))
+    |> assert_has(Query.css("[data-pole-map] .leaflet-control-attribution", text: "© CARTO"))
     |> attach_file(Query.file_field("Add photos"), path: photo_path())
     |> assert_has(Query.css("[data-photos-chosen]", text: "1 photo chosen"))
     |> fill_in(Query.text_field("Label"), with: "Bus shelter")
@@ -71,6 +73,7 @@ defmodule Registrations.Integration.AuthorPoles do
     session
     |> click(Query.link("Edit Bus shelter"))
     |> assert_has(Query.css(".author-pole-photos img"))
+    |> assert_has(Query.css("[data-pole-map] .leaflet-marker-icon"))
     |> fill_in(Query.text_field("Label"), with: "Shelter on Main")
     |> click(Query.button("Save pole"))
 
