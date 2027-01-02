@@ -87,8 +87,8 @@
   </fieldset>
 
   <% photos_error = field_error(f, :photos) %>
-  <div class="form-group">
-    <%= label(f, :photos, if(@photo_ids == [], do: "Photos", else: "Add photos")) %>
+  <fieldset class="form-group author-pole-photo-field">
+    <legend>Photos</legend>
     <%= if @photo_ids != [] do %>
       <ul class="author-pole-photos">
         <%= for id <- @photo_ids do %>
@@ -98,19 +98,27 @@
         <% end %>
       </ul>
     <% end %>
+    <%!-- The native file button says "Choose Files" and can't be relabelled, so
+        the input is hidden visually and its label is styled as the button. --%>
     <%= file_input(f, :photos,
       accept: "image/*",
       multiple: true,
+      class: "show-for-sr",
+      data: [photo_input: true],
       "aria-describedby": if(photos_error, do: "photos-help photos-error", else: "photos-help"),
       "aria-invalid": if(photos_error, do: "true")
+    ) %>
+    <%= label(f, :photos, if(@photo_ids == [], do: "Add photos", else: "Add more photos"),
+      class: "button hollow expanded author-pole-photo-picker"
     ) %>
     <p class="help-text" id="photos-help">
       A photo helps validators find the pole. Show the pole and what’s around it.
     </p>
+    <p class="author-pole-photo-field__chosen" data-photos-chosen role="status"></p>
     <%= if photos_error do %>
       <p class="form-error is-visible" id="photos-error"><%= photos_error %></p>
     <% end %>
-  </div>
+  </fieldset>
 
   <div class="form-group">
     <%= label(f, :label, "Label") %>
