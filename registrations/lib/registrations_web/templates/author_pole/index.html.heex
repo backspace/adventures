@@ -1,7 +1,7 @@
 <div class="row card author-poles">
   <div class="small-12 columns">
     <h2>Your poles</h2>
-    <p>Drafts stay editable until an organiser sends them for validation.</p>
+    <p>You can edit drafts until they’re scheduled for validation.</p>
     <%= link("Submit a pole", to: Routes.author_pole_path(@conn, :new), class: "button expanded") %>
 
     <%= if @poles == [] do %>
