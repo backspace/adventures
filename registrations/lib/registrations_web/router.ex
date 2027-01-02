@@ -167,6 +167,7 @@ defmodule RegistrationsWeb.Router do
     # the browser-session counterpart of /landgrab/drafts.
     resources("/author/poles", AuthorPoleController, only: [:index, :new, :create, :edit, :update])
     get("/author/photos/:id", AuthorPoleController, :photo, as: :author_photo)
+    delete("/author/photos/:id", AuthorPoleController, :delete_photo, as: :author_photo)
 
     get("/user-roles", AdminUserRoleController, :index, as: :admin_user_role)
     post("/user-roles", AdminUserRoleController, :create, as: :admin_user_role)

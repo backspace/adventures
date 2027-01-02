@@ -76,6 +76,14 @@ defmodule Registrations.Integration.AuthorPoles do
 
     Nav.assert_info_text(session, "Pole saved.")
     assert Repo.get!(Pole, pole.id).label == "Shelter on Main"
+
+    session
+    |> click(Query.link("Edit Shelter on Main"))
+    |> accept_confirm(&click(&1, Query.button("Remove")))
+
+    Nav.assert_info_text(session, "Photo removed.")
+    refute_has(session, Query.css(".author-pole-photos img"))
+    assert Registrations.Landgrab.list_pole_attachment_ids(pole.id) == []
   end
 
   test "submitting without a location asks for one and sends nothing", %{session: session} do

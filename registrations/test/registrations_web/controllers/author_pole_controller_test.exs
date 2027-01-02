@@ -200,9 +200,7 @@ defmodule RegistrationsWeb.AuthorPoleControllerTest do
   end
 
   describe "photos" do
-    test "serve the thumbnail to the pole's author and no one else", %{conn: conn} do
-      user = author()
-      pole = draft(user)
+    defp photo(pole, user) do
       %{path: path} = jpeg_upload()
       data = File.read!(path)
 
@@ -215,11 +213,44 @@ defmodule RegistrationsWeb.AuthorPoleControllerTest do
           creator_id: user.id
         })
 
+      attachment
+    end
+
+    test "serve the thumbnail to the pole's author and no one else", %{conn: conn} do
+      user = author()
+      attachment = user |> draft() |> photo(user)
+
       own = conn |> sign_in(user) |> get("/author/photos/#{attachment.id}")
       assert response(own, 200) == attachment.thumbnail_data
       assert get_resp_header(own, "content-type") == ["image/jpeg"]
 
       assert build_conn() |> sign_in(author()) |> get("/author/photos/#{attachment.id}") |> response(404)
+    end
+
+    test "the author removes a photo from their draft and keeps the others", %{conn: conn} do
+      user = author()
+      pole = draft(user)
+      [removed, kept] = [photo(pole, user), photo(pole, user)]
+
+      conn = conn |> sign_in(user) |> delete("/author/photos/#{removed.id}")
+
+      assert redirected_to(conn) == "/author/poles/#{pole.id}/edit"
+      assert Phoenix.Controller.get_flash(conn, :info) == "Photo removed."
+      assert Landgrab.list_pole_attachment_ids(pole.id) == [kept.id]
+    end
+
+    test "another author's photo, and one on a pole past draft, stay", %{conn: conn} do
+      owner = author()
+      theirs = owner |> draft() |> photo(owner)
+      assert conn |> sign_in(author()) |> delete("/author/photos/#{theirs.id}") |> response(404)
+
+      reviewing = draft(owner, %{status: "in_review"})
+      locked = photo(reviewing, owner)
+      conn = build_conn() |> sign_in(owner) |> delete("/author/photos/#{locked.id}")
+      assert redirected_to(conn) == "/author/poles"
+
+      assert Repo.get(Attachment, theirs.id)
+      assert Repo.get(Attachment, locked.id)
     end
   end
 end

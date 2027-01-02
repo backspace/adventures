@@ -681,10 +681,21 @@ img.author-poles__thumb,
   flex-wrap: wrap;
   gap: 0.5rem;
 
+  li {
+    display: flex;
+    flex-direction: column;
+    width: 6rem;
+  }
+
   img {
     width: 6rem;
     height: 6rem;
     object-fit: cover;
     border-radius: 4px;
   }
+}
+
+.author-pole-photos__remove.button {
+  min-height: 2.75rem;
+  margin: 0.25rem 0 0;
 }
