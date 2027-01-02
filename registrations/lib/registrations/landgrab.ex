@@ -339,7 +339,25 @@ defmodule Registrations.Landgrab do
 
   def get_attachment!(id), do: Repo.get!(Attachment, id)
 
-  def delete_attachment(%Attachment{} = attachment), do: Repo.delete(attachment)
+  @doc """
+  Delete an attachment for the user who uploaded it, while the pole or
+  puzzlet it belongs to is still a draft, the same rule as editing that
+  draft. Shared by the app's API and the web authoring pages.
+  """
+  def delete_attachment(%{id: user_id}, %Attachment{creator_id: creator_id} = attachment) do
+    case attachment_parent(attachment) do
+      _parent when creator_id != user_id -> {:error, :forbidden}
+      %{status: status} = parent when status != :draft -> {:error, {:not_draft, parent}}
+      _draft_or_none -> Repo.delete(attachment)
+    end
+  end
+
+  defp attachment_parent(%Attachment{pole_id: pole_id}) when is_binary(pole_id), do: Repo.get(Pole, pole_id)
+
+  defp attachment_parent(%Attachment{puzzlet_id: puzzlet_id}) when is_binary(puzzlet_id),
+    do: Repo.get(Puzzlet, puzzlet_id)
+
+  defp attachment_parent(_attachment), do: nil
 
   @doc """
   Generate thumbnails for all attachments that don't have one yet. Intended

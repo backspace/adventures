@@ -85,44 +85,27 @@ defmodule RegistrationsWeb.AuthorPoleController do
   end
 
   @doc """
-  Serve a photo's thumbnail to the author of the pole it belongs to. The API
-  route for attachments needs the app's token, so browser pages can't use it.
-  """
-  def photo(conn, %{"id" => id}) do
-    user = conn.assigns.current_user
-
-    with %{pole_id: pole_id} = attachment when is_binary(pole_id) <- Landgrab.get_attachment(id),
-         %Pole{creator_id: creator_id} when creator_id == user.id <- Repo.get(Pole, pole_id) do
-      {content_type, data} =
-        case attachment do
-          %{thumbnail_data: thumb} when is_binary(thumb) -> {"image/jpeg", thumb}
-          _ -> {attachment.content_type, attachment.data}
-        end
-
-      conn
-      |> put_resp_header("content-type", content_type)
-      |> put_resp_header("cache-control", "private, max-age=31536000, immutable")
-      |> send_resp(:ok, data)
-    else
-      _ -> send_resp(conn, :not_found, "Not found")
-    end
-  end
-
-  @doc """
-  Remove a photo from the author's own draft, by the same rules as editing
-  it: another author's photo is a 404 and a pole past draft is read-only.
+  Remove a photo from the author's own draft, by the rule the app's API
+  uses (`Landgrab.delete_attachment/2`). Another author's photo is a 404,
+  and a pole past draft is read-only.
   """
   def delete_photo(conn, %{"id" => id}) do
     with %{pole_id: pole_id} = attachment when is_binary(pole_id) <- Landgrab.get_attachment(id),
-         {:ok, pole} <- editable_pole(conn, pole_id) do
-      {:ok, _} = Landgrab.delete_attachment(attachment)
-
+         {:ok, _} <- Landgrab.delete_attachment(conn.assigns.current_user, attachment) do
       conn
       |> put_flash(:info, "Photo removed.")
-      |> redirect(to: Routes.author_pole_path(conn, :edit, pole))
+      |> redirect(to: Routes.author_pole_path(conn, :edit, pole_id))
     else
-      %Plug.Conn{} = conn -> conn
-      _ -> send_resp(conn, :not_found, "Not found")
+      {:error, {:not_draft, pole}} ->
+        conn
+        |> put_flash(:error, "Only drafts can be edited; this pole is #{AuthorPoleView.status_label(pole.status)}.")
+        |> redirect(to: Routes.author_pole_path(conn, :index))
+
+      _ ->
+        conn
+        |> put_status(:not_found)
+        |> put_view(RegistrationsWeb.ErrorView)
+        |> render("404.html")
     end
   end
 

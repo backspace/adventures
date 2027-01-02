@@ -253,6 +253,46 @@ defmodule RegistrationsWeb.Landgrab.DraftsTest do
       conn |> delete("/landgrab/drafts/poles/#{pole.id}") |> response(204)
     end
 
+    test "deletes the author's photo only while its pole is a draft", %{conn: conn, user: user} do
+      {:ok, image} = Vix.Vips.Operation.black(40, 30)
+      {:ok, data} = Vix.Vips.Image.write_to_buffer(image, ".jpg")
+
+      photo_on = fn status, creator ->
+        {:ok, pole} =
+          Landgrab.create_pole(%{
+            barcode: "PHOTO-#{System.unique_integer([:positive])}",
+            latitude: 49.89,
+            longitude: -97.13,
+            creator_id: user.id,
+            status: status
+          })
+
+        {:ok, attachment} =
+          Landgrab.create_attachment(%{
+            pole_id: pole.id,
+            data: data,
+            content_type: "image/jpeg",
+            byte_size: byte_size(data),
+            creator_id: creator.id
+          })
+
+        attachment
+      end
+
+      draft_photo = photo_on.(:draft, user)
+      conn |> delete("/landgrab/drafts/attachments/#{draft_photo.id}") |> response(204)
+      refute Landgrab.get_attachment(draft_photo.id)
+
+      reviewing_photo = photo_on.(:in_review, user)
+      body = conn |> delete("/landgrab/drafts/attachments/#{reviewing_photo.id}") |> json_response(403)
+      assert body["error"]["detail"] == "Only attachments on drafts can be deleted; this pole is in_review."
+      assert Landgrab.get_attachment(reviewing_photo.id)
+
+      someone_elses = photo_on.(:draft, insert(:user))
+      conn |> delete("/landgrab/drafts/attachments/#{someone_elses.id}") |> json_response(403)
+      assert Landgrab.get_attachment(someone_elses.id)
+    end
+
     test "GET /landgrab/drafts/nearby returns puzzlets and poles inside the bounding box",
          %{conn: conn, user: user} do
       # Anchor at Portage & Main-ish; 250m default radius covers roughly
