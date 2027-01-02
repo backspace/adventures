@@ -8,6 +8,7 @@ on:
     paths:
       - "landgrab_app/**"
       - ".github/workflows/ci-landgrab-app.yml"
+      - ".tool-versions"
 
 jobs:
   flutter-test:
@@ -16,9 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read Flutter version from .tool-versions
+        id: flutter-version
+        run: echo "version=$(awk '$1 == "flutter" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       # Create asset file declared in pubspec but gitignored
       - run: touch .env.local

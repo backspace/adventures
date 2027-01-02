@@ -7,6 +7,7 @@ on:
     paths:
       - "registrations/**"
       - ".github/workflows/ci-registrations.yml"
+      - ".tool-versions"
 
 jobs:
   mix-test:

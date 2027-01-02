@@ -8,6 +8,7 @@ on:
       - "waydowntown_app/**"
       - "registrations/**"
       - ".github/workflows/ci-waydowntown-full-stack.yml"
+      - ".tool-versions"
 
 jobs:
   waydowntown-full-stack-test:
@@ -73,9 +74,13 @@ jobs:
           java-version: '17'
 
       # Setup Flutter
+      - name: Read Flutter version from .tool-versions
+        id: flutter-version
+        run: echo "version=$(awk '$1 == "flutter" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       - name: Create Flutter env file
         run: touch .env.local
