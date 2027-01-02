@@ -427,3 +427,254 @@ body.landgrab-h2-dragging * {
     line-height: 1.35;
   }
 }
+
+// ─── Pole authoring (/author/poles) ──────────────────────────────────
+//
+// Phone-first pages inside the bone `.row.card`. Colours are chosen for
+// contrast on bone: the card's default green links and Foundation's blue
+// buttons and grey help text are too faint here, so these pages use
+// river, blood and a dark grey instead.
+$author-ink: #4a4a4a;
+$author-validated: #1f6b2a;
+
+.row.card.author-poles {
+  a:not(.button) {
+    color: $landgrab-river;
+    text-decoration: underline;
+  }
+
+  .button {
+    background-color: $landgrab-river;
+    color: white;
+
+    &.hollow {
+      background-color: transparent;
+      border-color: $landgrab-river;
+      color: $landgrab-river;
+    }
+
+    // These colours outrank Foundation's hover rules, so restate them.
+    @media (hover: hover) {
+      &:hover:not(:disabled):not([aria-disabled="true"]) {
+        background-color: darken($landgrab-river, 8%);
+        color: white;
+      }
+
+      &.hollow:hover:not(:disabled):not([aria-disabled="true"]) {
+        background-color: rgba($landgrab-river, 0.1);
+        border-color: darken($landgrab-river, 10%);
+        color: darken($landgrab-river, 10%);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid black;
+      outline-offset: 2px;
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.6;
+    }
+  }
+
+  h3 {
+    color: $landgrab-river;
+    font-size: 1.15rem;
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .help-text {
+    color: $author-ink;
+    font-style: normal;
+  }
+
+  .form-error {
+    color: $landgrab-blood;
+    font-weight: 600;
+  }
+
+  fieldset legend {
+    color: $landgrab-river;
+    font-weight: 600;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  // Foundation's file input is unstyled; give it room for a thumb.
+  input[type="file"] {
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
+.author-poles__back {
+  margin-bottom: 0.25rem;
+}
+
+.author-poles__empty {
+  color: $author-ink;
+  margin-top: 1rem;
+}
+
+.author-poles__list {
+  list-style: none;
+  margin: 1rem 0 0;
+}
+
+.author-poles__item {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgba($landgrab-river, 0.25);
+
+  p {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.author-poles__thumb {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 4px;
+  background: rgba($landgrab-river, 0.1);
+}
+
+img.author-poles__thumb,
+.author-pole-photos img {
+  outline: 1px solid rgba(black, 0.1);
+  outline-offset: -1px;
+}
+
+.author-poles__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $author-ink;
+  font-size: 0.8rem;
+}
+
+.author-poles__details {
+  min-width: 0;
+}
+
+.author-poles__barcode {
+  font-family: monospace;
+  color: $author-ink;
+  overflow-wrap: break-word;
+}
+
+.author-poles__status {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: $author-ink;
+
+  &--in_review { color: $landgrab-river; }
+  &--validated { color: $author-validated; }
+  &--retired   { color: $landgrab-blood; }
+}
+
+.author-poles__edit.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25rem 0 0;
+  min-height: 2.75rem;
+  min-width: 5rem;
+}
+
+.author-pole-location .button {
+  margin-bottom: 0;
+}
+
+.author-pole-location__status {
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.5rem;
+
+  &.is-error {
+    color: $landgrab-blood;
+    font-weight: 600;
+  }
+}
+
+.author-pole-scanner {
+  margin-top: 0.5rem;
+
+  // Foundation's .button.expanded outranks the browser's [hidden] rule.
+  &[hidden],
+  [hidden] {
+    display: none !important;
+  }
+
+  .button {
+    margin-bottom: 0;
+  }
+}
+
+// quagga2 puts its <video> and a drawing <canvas> in here.
+.author-pole-scanner__viewfinder {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: black;
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  canvas {
+    display: none;
+  }
+
+  // An aiming line across the middle, like a hand scanner's.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 50%;
+    border-top: 2px solid rgba($landgrab-blood, 0.85);
+  }
+}
+
+.author-pole-scanner__status {
+  margin: 0.5rem 0 0;
+
+  &:empty {
+    display: none;
+  }
+
+  &.is-error {
+    color: $landgrab-blood;
+    font-weight: 600;
+  }
+}
+
+.author-pole-photos {
+  list-style: none;
+  margin: 0.25rem 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  img {
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+}

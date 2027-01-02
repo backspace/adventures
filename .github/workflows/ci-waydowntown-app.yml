@@ -8,7 +8,6 @@ on:
     paths:
       - "waydowntown_app/**"
       - ".github/workflows/ci-waydowntown-app.yml"
-      - "mise.toml"
 
 jobs:
   test-ios:
@@ -21,13 +20,9 @@ jobs:
         with:
           model: "iPhone 17"
 
-      - name: Read Flutter version from mise.toml
-        id: flutter-version
-        run: echo "version=$(sed -n 's/^flutter = "\(.*\)"$/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       # Create asset file in .gitignore
       - run: touch .env.local
@@ -49,13 +44,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Read Flutter version from mise.toml
-        id: flutter-version
-        run: echo "version=$(sed -n 's/^flutter = "\(.*\)"$/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       # Create asset file in .gitignore
       - run: touch .env.local

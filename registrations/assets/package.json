@@ -3,6 +3,7 @@
   "description": " ",
   "license": "MIT",
   "dependencies": {
+    "@ericblade/quagga2": "^1.14.1",
     "foundation-sites": "^6.7.0",
     "gsap": "^1.18.5",
     "jquery": "^3.6.0",

@@ -26,4 +26,6 @@ defmodule RegistrationsWeb.Session do
   def logged_in?(conn), do: !!current_user(conn)
 
   def admin?(conn), do: logged_in?(conn) && current_user(conn).admin
+
+  def author?(conn), do: logged_in?(conn) && Registrations.Accounts.has_role?(current_user(conn), "author")
 end

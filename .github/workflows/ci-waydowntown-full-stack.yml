@@ -8,7 +8,6 @@ on:
       - "waydowntown_app/**"
       - "registrations/**"
       - ".github/workflows/ci-waydowntown-full-stack.yml"
-      - "mise.toml"
 
 jobs:
   waydowntown-full-stack-test:
@@ -28,7 +27,7 @@ jobs:
       - name: Setup Erlang/OTP environment
         uses: erlef/setup-beam@v1
         with:
-          version-file: mise.toml
+          version-file: .tool-versions
           version-type: strict
 
       - name: Retrieve cached Elixir dependencies
@@ -74,13 +73,9 @@ jobs:
           java-version: '17'
 
       # Setup Flutter
-      - name: Read Flutter version from mise.toml
-        id: flutter-version
-        run: echo "version=$(sed -n 's/^flutter = "\(.*\)"$/\1/p' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           channel: "stable"
-          flutter-version: ${{ steps.flutter-version.outputs.version }}
 
       - name: Create Flutter env file
         run: touch .env.local

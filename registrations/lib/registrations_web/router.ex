@@ -163,6 +163,11 @@ defmodule RegistrationsWeb.Router do
 
     get("/landgrab-answer-key", AnswerKeyController, :index, as: :landgrab_answer_key)
 
+    # Pole authoring from a phone browser, for users with the `author` role:
+    # the browser-session counterpart of /landgrab/drafts.
+    resources("/author/poles", AuthorPoleController, only: [:index, :new, :create, :edit, :update])
+    get("/author/photos/:id", AuthorPoleController, :photo, as: :author_photo)
+
     get("/user-roles", AdminUserRoleController, :index, as: :admin_user_role)
     post("/user-roles", AdminUserRoleController, :create, as: :admin_user_role)
     delete("/user-roles/:id", AdminUserRoleController, :delete, as: :admin_user_role)

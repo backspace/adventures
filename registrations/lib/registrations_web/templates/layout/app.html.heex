@@ -60,6 +60,13 @@
                       class: "details"
                     ) %>
                   </li>
+                  <%= if is_landgrab() and author?(@conn) do %>
+                    <li>
+                      <%= active_link("Your poles", @conn, Routes.author_pole_path(@conn, :index),
+                        class: "author-poles-link"
+                      ) %>
+                    </li>
+                  <% end %>
                   <%= if admin?(@conn) do %>
                     <li>
                       <%= active_link("Users", @conn, Routes.user_path(@conn, :index),

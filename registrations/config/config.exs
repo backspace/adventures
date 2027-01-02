@@ -57,6 +57,7 @@ config :esbuild,
     args: ~w(
       js/clandestine-rendezvous.js
       js/landgrab.js
+      js/landgrab-barcode-scanner.js
       js/unmnemonic-devices.js
       js/waydowntown.js
       --bundle

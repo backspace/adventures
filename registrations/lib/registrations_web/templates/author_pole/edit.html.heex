@@ -1,0 +1,17 @@
+<div class="row card author-poles">
+  <div class="small-12 columns">
+    <p class="author-poles__back">
+      <%= link to: Routes.author_pole_path(@conn, :index) do %>
+        <span aria-hidden="true">←</span> Your poles
+      <% end %>
+    </p>
+    <h2>Edit <%= pole_title(@pole) %></h2>
+    <%= render("form.html",
+      conn: @conn,
+      changeset: @changeset,
+      action: Routes.author_pole_path(@conn, :update, @pole),
+      submit_label: "Save pole",
+      photo_ids: @photo_ids
+    ) %>
+  </div>
+</div>

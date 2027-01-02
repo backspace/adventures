@@ -1,0 +1,43 @@
+<div class="row card author-poles">
+  <div class="small-12 columns">
+    <h2>Your poles</h2>
+    <p>Drafts stay editable until an organiser sends them for validation.</p>
+    <%= link("Submit a pole", to: Routes.author_pole_path(@conn, :new), class: "button expanded") %>
+
+    <%= if @poles == [] do %>
+      <p class="author-poles__empty">You haven’t submitted any poles yet.</p>
+    <% else %>
+      <ul class="author-poles__list">
+        <%= for pole <- @poles do %>
+          <% photo_id = List.first(@photo_ids[pole.id]) %>
+          <li class="author-poles__item" data-pole-id={pole.id}>
+            <%= if photo_id do %>
+              <img
+                class="author-poles__thumb"
+                src={Routes.author_photo_path(@conn, :photo, photo_id)}
+                alt=""
+              />
+            <% else %>
+              <span class="author-poles__thumb author-poles__thumb--empty">No photo</span>
+            <% end %>
+            <div class="author-poles__details">
+              <h3><%= pole_title(pole) %></h3>
+              <p class="author-poles__barcode"><%= pole.barcode %></p>
+              <p>
+                <span class={"author-poles__status author-poles__status--#{pole.status}"}>
+                  <%= status_label(pole.status) %>
+                </span>
+              </p>
+              <%= if pole.status == :draft do %>
+                <%= link to: Routes.author_pole_path(@conn, :edit, pole),
+                  class: "button small hollow author-poles__edit" do %>
+                  Edit<span class="show-for-sr"> <%= pole_title(pole) %></span>
+                <% end %>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>
