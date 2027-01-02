@@ -108,6 +108,24 @@ defmodule RegistrationsWeb.AuthorPoleController do
     end
   end
 
+  @doc """
+  Remove a photo from the author's own draft, by the same rules as editing
+  it: another author's photo is a 404 and a pole past draft is read-only.
+  """
+  def delete_photo(conn, %{"id" => id}) do
+    with %{pole_id: pole_id} = attachment when is_binary(pole_id) <- Landgrab.get_attachment(id),
+         {:ok, pole} <- editable_pole(conn, pole_id) do
+      {:ok, _} = Landgrab.delete_attachment(attachment)
+
+      conn
+      |> put_flash(:info, "Photo removed.")
+      |> redirect(to: Routes.author_pole_path(conn, :edit, pole))
+    else
+      %Plug.Conn{} = conn -> conn
+      _ -> send_resp(conn, :not_found, "Not found")
+    end
+  end
+
   defp render_edit_error(conn, pole, changeset) do
     render(conn, "edit.html",
       pole: pole,

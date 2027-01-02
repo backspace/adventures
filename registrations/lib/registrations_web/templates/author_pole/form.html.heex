@@ -91,9 +91,21 @@
     <legend>Photos</legend>
     <%= if @photo_ids != [] do %>
       <ul class="author-pole-photos">
-        <%= for id <- @photo_ids do %>
+        <%= for {id, n} <- Enum.with_index(@photo_ids, 1) do %>
           <li>
-            <img src={Routes.author_photo_path(@conn, :photo, id)} alt="Photo of this pole" />
+            <img
+              src={Routes.author_photo_path(@conn, :photo, id)}
+              alt={"Photo #{n} of this pole"}
+            />
+            <%!-- phoenix_html sends this as a DELETE, outside the pole form. --%>
+            <%= button("Remove",
+              to: Routes.author_photo_path(@conn, :delete_photo, id),
+              method: :delete,
+              type: "button",
+              class: "button hollow small author-pole-photos__remove",
+              "aria-label": "Remove photo #{n}",
+              data: [confirm: "Remove this photo? Save any other changes first: they’ll be lost."]
+            ) %>
           </li>
         <% end %>
       </ul>
