@@ -25,5 +25,5 @@ erl_crash.dump
 
 /.env
 
-# Per-worktree dev server slot, written by bin/dev-instance
+# Slot file from an earlier bin/dev-instance, which deletes it on its next run
 /.dev-instance
