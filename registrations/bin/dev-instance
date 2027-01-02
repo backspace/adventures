@@ -104,7 +104,10 @@ db_exists() {
 clone_db() {
   echo "Cloning ${source_db} into ${database}..."
   sql "create database \"${database}\""
+  # Where no matching pg_dump is found, a newer one's transaction_timeout
+  # setting would stop the restore into an older server.
   if ! "$(pg_bin pg_dump)" --no-owner --no-acl "$source_db" |
+    sed '/^SET transaction_timeout = /d' |
     "$(pg_bin psql)" -q -v ON_ERROR_STOP=1 -d "$database" >/dev/null; then
     sql "drop database if exists \"${database}\""
     echo "Cloning failed; dropped the partial ${database}." >&2
