@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:landgrab/models/accessibility.dart';
 import 'package:landgrab/routes/author/adjust_position_route.dart';

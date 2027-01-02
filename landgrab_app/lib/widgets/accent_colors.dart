@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brightness-aware colours for a semantic "accent" alert box — amber for
 /// warnings, blue for info/contested, purple for review. Light mode uses a

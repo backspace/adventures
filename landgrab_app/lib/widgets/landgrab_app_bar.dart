@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App bar with the LANDGRAB house style: the title is always rendered
 /// in uppercase (in the Anton display face set by the app theme). Use

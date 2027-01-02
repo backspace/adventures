@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A password text field with a show/hide ("eye") toggle. Owns the
 /// obscure-text state internally, so callers just supply the controller,

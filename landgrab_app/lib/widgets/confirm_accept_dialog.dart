@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Warns before accepting a submitted validation while some of its comments /
 /// suggestions are still undecided (pending). Accepting leaves those

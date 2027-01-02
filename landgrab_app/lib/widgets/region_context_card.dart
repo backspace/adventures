@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:landgrab/models/region.dart';
 import 'package:landgrab/widgets/accessibility_tags_view.dart';
 

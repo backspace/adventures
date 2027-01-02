@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:landgrab/models/accessibility.dart';
 
 /// Chip-based picker for accessibility tags. Shows the "primary" tags for

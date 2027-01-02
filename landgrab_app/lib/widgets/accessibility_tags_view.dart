@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:landgrab/models/accessibility.dart';
 
 /// Read-only display of a location's accessibility tags (as chips) plus

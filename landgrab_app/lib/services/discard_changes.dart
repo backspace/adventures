@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Standard "discard changes?" confirmation dialog used by any form that
 /// wants to warn before losing unsaved edits. Returns true if the user

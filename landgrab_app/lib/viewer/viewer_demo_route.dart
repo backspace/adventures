@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:landgrab/api/landgrab_api.dart';
 import 'package:landgrab/viewer/bundle_codec.dart';
