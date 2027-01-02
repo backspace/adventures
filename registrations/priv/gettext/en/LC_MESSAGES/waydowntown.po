@@ -14,7 +14,7 @@ msgid "team_emails_label"
 msgstr "collaborator emails"
 
 msgid "team_emails_help"
-msgstr "you can participate as a group, enter email addresses, space-separated"
+msgstr "you can participate as a group, enter their email addresses"
 
 msgid "team_name_help"
 msgstr "how other teams will identify you"
