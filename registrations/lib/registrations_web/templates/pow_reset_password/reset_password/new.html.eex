@@ -7,7 +7,7 @@
 
       <div class="form-group">
         <%= label f, :email %>
-        <%= text_input f, :email, id: :email %>
+        <%= email_input f, :email, id: :email, autocomplete: "username" %>
         <%= error_tag f, :email %>
       </div>
 
