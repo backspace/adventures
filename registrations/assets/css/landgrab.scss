@@ -732,6 +732,8 @@ img.author-poles__thumb,
 .team-emails .button.secondary {
   background-color: $landgrab-raised;
   border: 1px solid $landgrab-edge;
+  // The field's right border already divides the two.
+  border-left: 0;
   color: $landgrab-bone;
 
   &:hover,
